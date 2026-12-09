@@ -11,7 +11,7 @@ Everything else is optional, and only needed for the entry point that uses it:
 
 | You use | Install |
 | --- | --- |
-| `@javaabu/forms/onu` | `@javaabu/onu` 0.2.1 or later, and Tailwind CSS v4 |
+| `@javaabu/forms/onu` | `@javaabu/onu` 0.3 or later (with `@javaabu/i18n` 0.2), and Tailwind CSS v4 |
 | `@javaabu/forms/onu/editor` | Onu's editor peers: `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit` and the extensions Onu lists |
 | `@javaabu/forms/onu/maps` | Onu's map peers (`@vis.gl/react-google-maps`, `terra-draw`, …) |
 | `@javaabu/forms/shadcn` | Your app's shadcn/ui components |

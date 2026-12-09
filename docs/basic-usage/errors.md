@@ -66,4 +66,4 @@ Without `errorBag`, a form reads the default bag. With the Inertia router, `erro
 
 Use `Form` and fields from `@javaabu/forms` inside `<FormsProvider ui={onu}>`. A submit handler can throw a parsed Laravel 422 body (`{ message, errors }`), reject with an axios error containing that body in `response.data`, or throw a fetch `Response` with status 422. Check `response.ok` yourself when using fetch in a custom handler. For local validation, throw `new ValidationError({ email: ["Required."] })`.
 
-Pass Inertia’s field map to `errors`, or select a named page error bag with `errorBag`. The first invalid field receives focus by default. Add `summary` to show Onu’s linked validation summary, and use `focusOnError={false}` to manage focus yourself.
+Pass Inertia’s field map to `errors`, or select a named page error bag with `errorBag`. The first invalid field receives focus by default. The forms package reads Laravel errors and supplies field messages to Onu for display. Add `summary` to show the linked validation summary, and use `focusOnError={false}` to manage focus yourself.

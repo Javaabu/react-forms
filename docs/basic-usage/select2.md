@@ -85,7 +85,7 @@ Fields are found by `#id` or name anywhere on the page, including plain inputs y
 
 # How it renders
 
-The HTML adapter renders a native `<select>` with a search box above it (Enter picks the first match, or adds the text with `tags`). The Onu adapter uses Onu's `SearchableSelect`, and `ApiSelect` for server search. The shadcn adapter uses the shadcn combobox (`Popover` + `Command`), and plain `Select` for `hideSearch`.
+The HTML adapter renders a native `<select>` with a search box above it (Enter picks the first match, or adds the text with `tags`). The Onu adapter uses Onu's `SearchableSelect`, and the forms adapter’s `ApiSelect` for server search. The shadcn adapter uses the shadcn combobox (`Popover` + `Command`), and plain `Select` for `hideSearch`.
 
 # Accessibility
 

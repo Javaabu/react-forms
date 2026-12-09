@@ -3,7 +3,9 @@ title: API-backed select
 sidebar_position: 20
 ---
 
-Use this import for the former Onu ApiSelect. GET requests send search, page and per_page. Laravel resource metadata drives infinite scroll. Pass mapOption for custom items or fetchById to resolve selected labels.
+Import `ApiSelect` from `@javaabu/forms/onu`. The forms adapter fetches Laravel resource pages and maps each item to an option for Onu’s `AsyncSelect`. By default, GET requests include `page`, add `search` for a nonempty query and include `per_page` when you set `perPage`. Use `searchParam`, `pageParam` and `perPageParam` to match your endpoint.
+
+For items like `{ id, name }`, the adapter maps the value and label automatically. Set `valueKey` and `labelKey` for other field names, or supply `mapOption`. For an edit form, provide known labels in `selectedOptions` or resolve missing labels with `valueUrl` or `fetchById(id, { signal })`. For dependent selects, pass `parentValue`: the control waits for a parent and sends it as `parent_id` (override with `parentParam`).
 
 ```tsx
 import { ApiSelect } from "@javaabu/forms/onu"

@@ -3,7 +3,9 @@ title: Listing URL state
 sidebar_position: 21
 ---
 
-Move the URL-backed useListingState import from Onu to forms. Search, sort, paging, filters and view survive reloads. Updates replace the current history entry. Supply paramNames to customize individual query keys.
+Import `useListingState` from `@javaabu/forms` to keep search, sort, paging, filters and view in the URL. On initialization, query parameters take precedence over `defaultState`. Updates replace the current history entry. Set `paramPrefix` for multiple listings, `paramNames` for custom keys, or `url: false` for local state. Selection and column visibility stay local.
+
+Use `onValueChange` to request updated rows from your server. Pass the Laravel response through `paginatorProps` to supply Onu’s controlled pagination props.
 
 ```tsx
 import { useListingState, paginatorProps } from "@javaabu/forms"

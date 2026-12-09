@@ -29,7 +29,7 @@ const ui = mergeAdapters(onu, onuEditor, onuMaps) // editor and maps only if you
 <FormsProvider ui={ui}>…</FormsProvider>
 ```
 
-Onu 0.2.1 or later is needed.
+Onu 0.3 or later is needed, with `@javaabu/i18n` 0.2.
 
 # 3. Wysiwyg and MapInput imports
 

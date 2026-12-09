@@ -21,7 +21,7 @@ import { setLocale } from "@javaabu/i18n"
 <Forms.Button color="light" onClick={() => setLocale("dv")}>ދިވެހި</Forms.Button>
 ```
 
-Onu uses the same translator. Load its Dhivehi lines once at startup:
+Onu’s built-in labels are `onu::<namespace>.<key>` lines in the same translator. Load its Dhivehi lines once at startup:
 
 ```tsx
 import { load } from "@javaabu/i18n"
