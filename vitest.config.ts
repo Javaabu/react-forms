@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
 export default defineConfig({
+  resolve: { dedupe: ["react", "react-dom"] },
   plugins: [react()],
   test: {
     environment: "jsdom",
@@ -9,8 +10,16 @@ export default defineConfig({
     setupFiles: ["./test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
-    // Onu imports `lucide-react/dynamic` without an extension; let Vite resolve it as an app bundler would.
-    server: { deps: { inline: [/@javaabu\/onu/] } },
+    // Bundle the linked UI packages so their transitive hooks resolve the app's React.
+    deps: {
+      optimizer: {
+        client: {
+          enabled: true,
+          include: ["@javaabu/onu", "@javaabu/onu/editor", "@javaabu/i18n", "@javaabu/i18n/react"],
+          exclude: ["react", "react-dom"],
+        },
+      },
+    },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

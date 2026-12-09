@@ -11,7 +11,7 @@ import { wrap } from "../support/data"
 import { mediaUrl, resolveBoundMedia, type ResolvedFile } from "../support/media"
 import { formatFileSize, getAllowedMimeTypes, getExtensions, getMaxFileSize } from "../support/mime-types"
 import { bracketsToDots } from "../support/str"
-import { submitFieldToForm } from "../support/upload"
+import { submitFieldToForm, uploadErrorMessage } from "../support/upload"
 import { splitFieldProps, useField, useResetVersion, type FieldProps } from "./field"
 import { useSyncedState } from "../support/use-synced-state"
 
@@ -94,7 +94,10 @@ function useFormUpload(name: string, onUploaded?: (response: unknown) => void) {
     } catch (error) {
       const payload = await readValidationErrors(error)
       if (payload && form) form.setErrors(payload.errors, payload.message)
-      else notify(payload?.message ?? (mode === "uploading" ? t("upload_error") : t("remove_error")), { type: "error" })
+      else
+        notify(uploadErrorMessage(payload, name) ?? (mode === "uploading" ? t("upload_error") : t("remove_error")), {
+          type: "error",
+        })
     } finally {
       setBusy(null)
     }

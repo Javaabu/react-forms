@@ -21,17 +21,13 @@ import { setLocale } from "@javaabu/i18n"
 <Forms.Button color="light" onClick={() => setLocale("dv")}>ދިވެހި</Forms.Button>
 ```
 
-If you use the Onu adapter, Onu's own strings (date pickers, the file input) follow `OnuProvider locale`. Keep it in step with the page:
+Onu uses the same translator. Load its Dhivehi lines once at startup:
 
 ```tsx
-import { useTranslation } from "@javaabu/i18n/react"
-import { OnuProvider } from "@javaabu/onu"
-import { dv } from "@javaabu/onu/locales/dv"
+import { load } from "@javaabu/i18n"
+import dv from "@javaabu/onu/locales/dv"
 
-function Providers({ children }) {
-  const { locale } = useTranslation()
-  return <OnuProvider locale={locale.startsWith("dv") ? dv : undefined}>{children}</OnuProvider>
-}
+load(dv, { locale: "dv" })
 ```
 
 # Changing the package's lines

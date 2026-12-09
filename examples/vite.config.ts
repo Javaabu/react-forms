@@ -9,6 +9,7 @@ import { mockLaravel } from "./mock-laravel"
 const pages = ["index", "onu", "html", "shadcn", "inertia", "fetch"]
 
 export default defineConfig({
+  resolve: { dedupe: ["react", "react-dom"] },
   root: import.meta.dirname,
   plugins: [react(), tailwindcss(), mockLaravel()],
   build: {

@@ -61,3 +61,9 @@ Without `errorBag`, a form reads the default bag. With the Inertia router, `erro
 - Invalid controls get `aria-invalid="true"` and `aria-describedby` pointing at the help text and the errors, which are in a polite live region.
 - When errors arrive, the first invalid field is focused (and revealed, if it is in a closed tab or accordion). `focusOnError={false}` turns that off. With only a general message, the summary takes focus.
 - The summary links move focus to their fields.
+
+## Laravel validation with Onu
+
+Use `Form` and fields from `@javaabu/forms` inside `<FormsProvider ui={onu}>`. A submit handler can throw a parsed Laravel 422 body (`{ message, errors }`), reject with an axios error containing that body in `response.data`, or throw a fetch `Response` with status 422. Check `response.ok` yourself when using fetch in a custom handler. For local validation, throw `new ValidationError({ email: ["Required."] })`.
+
+Pass Inertia’s field map to `errors`, or select a named page error bag with `errorBag`. The first invalid field receives focus by default. Add `summary` to show Onu’s linked validation summary, and use `focusOnError={false}` to manage focus yourself.

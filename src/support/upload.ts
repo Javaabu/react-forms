@@ -1,3 +1,11 @@
+import { errorEntries, errorsFor, type ValidationPayload } from "../core/errors"
+
+/** Prefer the uploaded field's message when a notification can show only one. */
+export function uploadErrorMessage(payload: ValidationPayload | null, name: string): string | undefined {
+  if (!payload) return undefined
+  return errorsFor(payload.errors, name)[0] ?? errorEntries(payload.errors)[0]?.[1][0] ?? payload.message
+}
+
 /**
  * Sends one field to the form's own action, like js-utilities' `fileUploadInput`:
  * `POST` to `action` with `_method` for `PUT`/`PATCH`/`DELETE` forms. Rejects with

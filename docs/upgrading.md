@@ -43,7 +43,7 @@ The editor and maps themselves come from `onuEditor` and `onuMaps` (step 2).
 
 # 4. Strings
 
-- Strings come from `@javaabu/i18n` and follow `<html lang>` and `setLocale()`, not `OnuProvider locale`. Keep both in step if you switch languages at runtime (see [Translations](./basic-usage/translations)).
+- Forms and Onu share the locale from `@javaabu/i18n` (see [Translations](./basic-usage/translations)).
 - `FormsProvider messages` is gone. Change lines in `lang/vendor/forms/{locale}/strings.php`, or with `addLines({ "strings.nothing_selected": "…" }, "dv", "forms")`.
 - `useFormsTranslation().t()` keys are snake_case, as in Blade: `t("nothingSelected")` → `t("nothing_selected")`.
 - Generated labels go through `__()`, so JSON lines (`lang/dv.json`) translate them. `FormsProvider translate` still overrides that.
@@ -69,3 +69,7 @@ The editor and maps themselves come from `onuEditor` and `onuMaps` (step 2).
 | `colorToVariant` | from the main entry | from `@javaabu/forms/onu` |
 
 If you need an Onu prop the components don't pass, replace that slot with your own component: `<FormsProvider components={{ Date: MyDatePicker }}>`. See [UI adapters](./advanced-usage/adapters).
+
+## Laravel-backed Onu components
+
+[ApiSelect](./advanced-usage/api-select.md) and [SignInForm, RegisterForm, ForgotPasswordForm and ResetPasswordForm](./advanced-usage/auth-forms.md) are exported by `@javaabu/forms/onu`. The root exports [useListingState, listingStateToSearchParams, parseListingSearchParams and paginatorProps](./advanced-usage/listing-url.md).

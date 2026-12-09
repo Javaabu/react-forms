@@ -4,6 +4,7 @@ import { defineConfig } from "vite"
 
 /** The `<script>` tag build: `window.JavaabuForms`, with React, ReactDOM and @javaabu/i18n bundled in. */
 export default defineConfig({
+  resolve: { dedupe: ["react", "react-dom"] },
   plugins: [react()],
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
   build: {

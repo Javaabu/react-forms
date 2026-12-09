@@ -134,3 +134,9 @@ Both packages read the same keys, `forms::strings.<key>`, so an app's `lang/vend
 | `table_array_separator` | ✅ `", "` (en) / `"، "` (dv) in both, agreed in #18 (Blade v1 was `","`) |
 | `pagination_showing`, `sections` | 🅱️ Blade's paginator and tabs views |
 | `sort_by`, `page`, `search`, `add_option`, `loading`, `error_loading_options`, `uploading`, `removing`, `are_you_sure`, `remove_file_confirm`, `remove_file_confirm_button`, `cancel`, `upload_error`, `remove_error`, `file_too_large`, `file_type_not_allowed`, `confirm_text`, `confirm_button`, `delete_confirm_text`, `delete_confirm_button`, `submit_failed`, `thaana_toggle`, `kb`, `mb`, `gb` | ⚛️ Client-side behaviour (js-utilities' messages and the React components' own text) |
+
+Laravel upload validation populates the surrounding form’s field errors. Inside a plain HTML form, the upload notification shows the uploaded field’s first message, then falls back to another field’s error or the general message. A submit handler that throws a validation payload with an empty errors map shows its general message in the form.
+
+## Laravel-backed Onu components
+
+[ApiSelect](./advanced-usage/api-select.md) and [SignInForm, RegisterForm, ForgotPasswordForm and ResetPasswordForm](./advanced-usage/auth-forms.md) are exported by `@javaabu/forms/onu`. The root exports [useListingState, listingStateToSearchParams, parseListingSearchParams and paginatorProps](./advanced-usage/listing-url.md).

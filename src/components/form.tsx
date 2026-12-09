@@ -262,7 +262,7 @@ export function Form<T = FormValues>(props: FormProps<T>) {
 
   const fail = async (error: unknown) => {
     const payload = await readValidationErrors(error)
-    if (payload) setErrors(payload.errors, null)
+    if (payload) setErrors(payload.errors, errorEntries(payload.errors).length ? null : payload.message)
     else {
       setMessage(t("submit_failed"))
       pendingFocus.current = true

@@ -58,3 +58,9 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/form
 - [Changelog](docs/changelog.md): where changes are listed
 - [About Us](docs/about-us.md): Javaabu
 - [Contributing to the docs](docs/contributing-to-docs.md): how the docs are built
+
+- [API-backed select](docs/advanced-usage/api-select.md)
+
+- [Listing URL state](docs/advanced-usage/listing-url.md)
+
+- [Laravel auth forms](docs/advanced-usage/auth-forms.md)

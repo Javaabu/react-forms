@@ -20,19 +20,96 @@ function cn(...classes: Array<string | false | null | undefined>) {
 }
 
 /** A Laravel length-aware paginator as JSON (`$users->toArray()`), or its `meta`. */
+/** `meta` of a Laravel API resource collection, or the top level of `paginator->toArray()`. */
 export interface LaravelPaginationMeta {
   current_page: number
-  last_page: number
-  per_page?: number
+  per_page?: number | string
   total?: number
+  last_page?: number
   from?: number | null
   to?: number | null
+  path?: string
+  next_page_url?: string | null
+  prev_page_url?: string | null
+  links?: LaravelPaginatorLink[] | LaravelResourceLinks
 }
 
-/** An API resource collection: `{ data, meta, links }`. */
+export interface LaravelPaginatorLink {
+  url: string | null
+  label: string
+  active: boolean
+  page?: number | null
+}
+
+/** `links` of a Laravel API resource collection. */
+export interface LaravelResourceLinks {
+  first?: string | null
+  last?: string | null
+  prev?: string | null
+  next?: string | null
+}
+
+/** A Laravel API resource collection response: `{ data, meta, links }`. */
 export interface LaravelResourceCollection {
   data?: unknown[]
   meta: LaravelPaginationMeta
+  links?: LaravelResourceLinks
+}
+
+/** What the pagination needs, whatever shape the server sent. */
+export interface PaginationInfo {
+  page: number
+  perPage: number
+  /** Total rows. Unknown for Laravel's simple paginator. */
+  total?: number
+  lastPage?: number
+  from?: number
+  to?: number
+  prevUrl?: string | null
+  nextUrl?: string | null
+  /** Builds the URL of any page, when the server gave a `path`. */
+  pageUrl?: (page: number) => string
+}
+
+function isResource(input: LaravelResourceCollection | LaravelPaginationMeta): input is LaravelResourceCollection {
+  return "meta" in input && typeof input.meta === "object" && input.meta !== null
+}
+
+/**
+ * Reads a Laravel paginator (`->paginate()` / `->simplePaginate()` as JSON) or an
+ * API resource collection (`{ data, meta, links }`) into one shape (R16.4).
+ */
+export function normalizePagination(input: LaravelResourceCollection | LaravelPaginationMeta): PaginationInfo {
+  const meta = isResource(input) ? input.meta : input
+  const resourceLinks = isResource(input) ? input.links : Array.isArray(meta.links) ? undefined : meta.links
+  const perPage = Number(meta.per_page ?? 25)
+  const page = Number(meta.current_page)
+  const lastPage =
+    meta.last_page ?? (meta.total !== undefined ? Math.max(1, Math.ceil(meta.total / perPage)) : undefined)
+  const path = meta.path
+  return {
+    page,
+    perPage,
+    total: meta.total,
+    lastPage,
+    from: meta.from ?? undefined,
+    to: meta.to ?? undefined,
+    prevUrl: resourceLinks?.prev ?? meta.prev_page_url ?? null,
+    nextUrl: resourceLinks?.next ?? meta.next_page_url ?? null,
+    pageUrl: path
+      ? (n: number) => {
+          const url = new URL(path, "http://localhost")
+          url.searchParams.set("page", String(n))
+          return path.startsWith("http") ? url.toString() : `${url.pathname}${url.search}`
+        }
+      : undefined,
+  }
+}
+
+/** Numeric props for Onu Pagination from a Laravel paginator or API resource. */
+export function paginatorProps(input: LaravelPaginationMeta | LaravelResourceCollection) {
+  const { page, perPage, lastPage, total, nextUrl, pageUrl } = normalizePagination(input)
+  return { page, perPage, lastPage, total, hasNextPage: !!nextUrl, getPageHref: pageUrl }
 }
 
 /** The browser's query string now, for event handlers. Rendering reads `usePageQuery()`. */

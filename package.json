@@ -107,7 +107,7 @@
   },
   "peerDependencies": {
     "@inertiajs/react": "^2.0.0 || ^3.0.0",
-    "@javaabu/onu": "^0.2.1",
+    "@javaabu/onu": "^0.3.0",
     "@testing-library/react": "^16.0.0",
     "react": "^18.3.0 || ^19.0.0",
     "react-dom": "^18.3.0 || ^19.0.0"
@@ -119,7 +119,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/noto-sans-thaana": "^5.3.0",
     "@inertiajs/react": "^3.11.0",
-    "@javaabu/onu": "^0.2.1",
+    "@javaabu/onu": "^0.3.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.104.5",
     "@testing-library/jest-dom": "^7.0.1",
@@ -179,7 +179,7 @@
     ]
   },
   "dependencies": {
-    "@javaabu/i18n": "^0.1.0"
+    "@javaabu/i18n": "^0.2.0"
   },
   "unpkg": "./dist/forms.iife.js",
   "jsdelivr": "./dist/forms.iife.js"

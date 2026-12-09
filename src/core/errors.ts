@@ -60,13 +60,18 @@ export function toDotNotation(name: string): string {
  * Returns `null` when there is none. Use `readValidationErrors` for a fetch `Response`.
  */
 export function getValidationErrors(value: unknown): ValidationPayload | null {
+  return findValidationErrors(value, new Set())
+}
+
+function findValidationErrors(value: unknown, seen: Set<object>): ValidationPayload | null {
   if (value instanceof ValidationError) return { message: value.message || undefined, errors: value.errors }
   if (isValidationPayload(value)) return value
-  if (!isRecord(value)) return null
+  if (!isRecord(value) || seen.has(value)) return null
+  seen.add(value)
   for (const key of ["response", "data", "body", "cause"] as const) {
     const found: unknown = key === "response" && isRecord(value.response) ? value.response.data : value[key]
     if (found !== undefined && found !== value) {
-      const nested = getValidationErrors(found)
+      const nested = findValidationErrors(found, seen)
       if (nested) return nested
     }
   }

@@ -49,6 +49,12 @@ describe("error helpers", () => {
 
   it("reads validation payloads from thrown values and responses", async () => {
     const body = { message: "Invalid.", errors: { email: ["Taken."] } }
+    const wrapped = { cause: {} as { cause?: unknown }, body }
+    wrapped.cause.cause = wrapped
+    expect(getValidationErrors(wrapped.cause)).toEqual(body)
+    const cycle = { cause: { cause: undefined as unknown } }
+    cycle.cause.cause = cycle
+    expect(getValidationErrors(cycle)).toBeNull()
     expect(getValidationErrors(body)).toEqual(body)
     expect(getValidationErrors({ response: { data: body } })).toEqual(body)
     expect(getValidationErrors(new ValidationError({ email: "Taken." }))).toEqual({ errors: { email: "Taken." } })
@@ -197,6 +203,20 @@ describe("errors from submitting", () => {
     await waitFor(() => expect(screen.getByLabelText("Email")).toHaveFocus())
     expect(screen.getAllByText("Taken.").length).toBeGreaterThan(0)
     expect(onError).toHaveBeenCalledWith(expect.any(Response), { message: "Invalid.", errors: { email: ["Taken."] } })
+  })
+
+  it("shows the Laravel message when a 422 has no field errors", async () => {
+    render(
+      <Form
+        onSubmit={() => {
+          throw new ValidationError({ message: "މައްސަލަ", errors: {} })
+        }}
+      >
+        <button type="submit">Save</button>
+      </Form>,
+    )
+    fireEvent.click(screen.getByText("Save"))
+    expect(await screen.findByText("މައްސަލަ")).toBeInTheDocument()
   })
 
   it("show a general message when the submit fails for another reason", async () => {

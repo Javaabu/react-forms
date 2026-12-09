@@ -1,0 +1,4 @@
+# Remove these sibling checkout overrides before release and regenerate the lockfile.
+overrides:
+  "@javaabu/onu": "link:../onu/packages/onu"
+  "@javaabu/i18n": "link:../i18n"

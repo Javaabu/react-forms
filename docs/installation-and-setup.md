@@ -74,7 +74,7 @@ Without an adapter, the components render plain HTML. Pick the adapter for your 
 ## Onu
 
 ```bash
-npm install @javaabu/onu
+npm install @javaabu/onu @javaabu/i18n
 ```
 
 ```css
@@ -85,7 +85,7 @@ npm install @javaabu/onu
 ```
 
 ```tsx
-import { OnuProvider, ThemeProvider } from "@javaabu/onu"
+import { OnuProvider } from "@javaabu/onu"
 import { FormsProvider, mergeAdapters } from "@javaabu/forms"
 import { onu } from "@javaabu/forms/onu"
 import { onuEditor } from "@javaabu/forms/onu/editor" // only if you use Wysiwyg
@@ -94,11 +94,9 @@ const ui = mergeAdapters(onu, onuEditor)
 
 export function Providers({ children }) {
   return (
-    <ThemeProvider>
-      <OnuProvider>
-        <FormsProvider ui={ui}>{children}</FormsProvider>
-      </OnuProvider>
-    </ThemeProvider>
+    <OnuProvider>
+      <FormsProvider ui={ui}>{children}</FormsProvider>
+    </OnuProvider>
   )
 }
 ```

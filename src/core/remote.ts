@@ -2,8 +2,7 @@
 
 import * as React from "react"
 
-import { withQuery } from "../components/select-cascade"
-import { normalizeOptions } from "../support/options"
+import { fetchApiOptions } from "./api-options"
 import type { RemoteOptions, SelectOption } from "./adapter"
 
 export interface RemoteOptionsState {
@@ -27,22 +26,15 @@ export function useRemoteOptions(remote: RemoteOptions | undefined, query: strin
     const controller = new AbortController()
     const timer = setTimeout(() => {
       setState((s) => ({ ...s, loading: true, error: false }))
-      fetch(withQuery(remote.url, { ...remote.params, ...(query ? { [remote.searchParam]: query } : {}) }), {
-        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
-        credentials: "same-origin",
-        signal: controller.signal,
-      })
-        .then((response) => {
-          if (!response.ok) throw new Error(`HTTP ${response.status}`)
-          return response.json() as Promise<unknown>
-        })
-        .then((body) => {
-          const items = Array.isArray(body) ? body : ((body as { data?: unknown[] })?.data ?? [])
+      fetchApiOptions(
+        { ...remote, headers: { "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" },
+        query,
+        1,
+        controller.signal,
+      )
+        .then(({ options }) => {
           setState({
-            options: normalizeOptions(items as Record<string, unknown>[], {
-              idField: remote.valueKey,
-              nameField: remote.labelKey,
-            }),
+            options,
             loading: false,
             error: false,
           })

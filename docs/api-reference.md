@@ -80,3 +80,7 @@ Every module is marked `"use client"`. Builds: ESM (`.js`), CommonJS (`.cjs`) an
 # Types
 
 The adapter contract (`FormsAdapter`, `FormsComponents` and one `…SlotProps` per slot), the router contract (`FormsRouter`, `SubmitRequest`, `SubmitCallbacks`, `VisitOptions`, `FormAction`, `RouteDefinition`, `RouteFormDefinition`), errors (`FormErrors`, `PageErrors`, `ValidationPayload`), icons (`IconName`, `BundledIconName`), custom fields (`FieldProps`, `UseFieldOptions`, `FieldStateOptions`, `FieldEntry`, `FieldKind`), `TableSelection`, and every component's `…Props` are exported from `@javaabu/forms`.
+
+## Laravel-backed Onu components
+
+[ApiSelect](./advanced-usage/api-select.md) and [SignInForm, RegisterForm, ForgotPasswordForm and ResetPasswordForm](./advanced-usage/auth-forms.md) are exported by `@javaabu/forms/onu`. The root exports [useListingState, listingStateToSearchParams, parseListingSearchParams, normalizePagination and paginatorProps](./advanced-usage/listing-url.md).

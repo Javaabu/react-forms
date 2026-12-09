@@ -9,20 +9,7 @@ The components work in Dhivehi and other right-to-left languages with no extra s
 
 Set `dir` on `<html>` (Laravel's layout does, from the locale). Everything is laid out with logical properties (`margin-inline-start`, Tailwind's `ms-` / `pe-` / `start-`), so it mirrors on its own. Arrows that point to a side (pagination's previous and next) flip in right-to-left pages.
 
-When the locale changes at runtime (`setLocale("dv")` from `@javaabu/i18n`), update `<html>` yourself and the components' strings follow:
-
-```tsx
-import { useTranslation } from "@javaabu/i18n/react"
-
-function Direction() {
-  const { locale, direction } = useTranslation()
-  React.useEffect(() => {
-    document.documentElement.lang = locale
-    document.documentElement.dir = direction
-  }, [locale, direction])
-  return null
-}
-```
+For runtime switching, import `setLocale`, `subscribe` and `syncDocument` from `@javaabu/i18n`. Call `syncDocument()` at startup and `subscribe(syncDocument)` to update the document when the locale changes. After loading Onu’s [Dhivehi lines](../basic-usage/translations), use `setLocale("dv")` for the page or wrap Onu controls in `<Locale value="dv">` from `@javaabu/onu` for a Dhivehi section.
 
 # Typing Thaana
 

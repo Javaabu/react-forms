@@ -7,7 +7,6 @@ import {
   AccordionItem,
   AccordionTrigger,
   ActionMenu,
-  ApiSelect,
   Button,
   ButtonGroup,
   Callout,
@@ -98,6 +97,7 @@ import {
   type TextareaSlotProps,
 } from "../../core/adapter"
 import { TabPanel, useReveal } from "../../core/reveal"
+import { ApiSelect } from "./api-select"
 import { html } from "../html"
 import { parseDateValue, toDateString, toDateTimeString, toTimeString } from "../../support/dates"
 
@@ -606,7 +606,8 @@ function OnuPagination({ currentPage, lastPage, hrefFor, onPageChange, className
   return (
     <Pagination
       className={className}
-      paginator={{ current_page: currentPage, last_page: lastPage, per_page: 0 }}
+      page={currentPage}
+      lastPage={lastPage}
       getPageHref={hrefFor}
       onPageChange={onPageChange}
     />

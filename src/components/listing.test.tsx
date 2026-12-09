@@ -265,3 +265,13 @@ describe("Pagination", () => {
     expect(container).toBeEmptyDOMElement()
   })
 })
+
+it("maps a simple resource paginator's next link to controlled pagination props", async () => {
+  const { paginatorProps } = await import("./listing")
+  const props = paginatorProps({
+    meta: { current_page: 2, per_page: "10", path: "/users?active=1" },
+    links: { next: "/users?page=3" },
+  })
+  expect(props).toMatchObject({ page: 2, perPage: 10, hasNextPage: true })
+  expect(props.getPageHref?.(3)).toBe("/users?active=1&page=3")
+})
