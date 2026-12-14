@@ -4,7 +4,7 @@ import * as React from "react"
 
 import type { DateRangeFilterValue, FilterValue, FilterValues, ListingSort } from "./listing-types"
 
-/** Everything that decides which rows an index page shows (§25.6). */
+/** Everything that decides which rows an index page shows. */
 export interface ListingState {
   search: string
   sort: ListingSort | null
@@ -43,7 +43,7 @@ export interface UseListingStateOptions {
   /**
    * Keep search, filters, sort, page and view in the address bar with
    * `history.replaceState`, so reloading or sharing the link shows the same view
-   * and Back leaves the page (§25.6). Default `true`.
+   * and Back leaves the page. Default `true`.
    */
   url?: boolean
   /** Prefix for every URL parameter, for pages with more than one listing. */
@@ -57,7 +57,7 @@ export interface UseListingStateOptions {
   defaultColumnVisibility?: Record<string, boolean>
 }
 
-/** State plus the actions that keep §25.6's rules (reset page, clear selection, …). */
+/** Listing state and actions that reset pagination and clear selection. */
 export interface ListingController extends ListingState {
   selection: string[]
   columnVisibility: Record<string, boolean>
@@ -219,7 +219,7 @@ function writeUrl(
   listingStateToSearchParams(state, { ...opts, defaults }, url.searchParams)
   const next = `${url.pathname}${url.search}${url.hash}`
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
-  // replaceState, not pushState: Back leaves the page instead of undoing each change (§25.6).
+  // replaceState, not pushState: Back leaves the page instead of undoing each change.
   if (next !== current) window.history.replaceState(window.history.state, "", next)
 }
 
@@ -229,8 +229,7 @@ function sameFilters(a: FilterValues, b: FilterValues) {
 
 /**
  * Search, sort, page, rows-per-page, filters, view and selection for an index
- * page, with the rules from REQUIREMENTS §25.6 built in:
- * searching, filtering, sorting and changing rows-per-page go back to page 1;
+ * page. Searching, filtering, sorting and changing rows-per-page go back to page 1;
  * paging, searching, filtering and sorting clear the selection;
  * the state is mirrored to the URL with `history.replaceState`.
  */

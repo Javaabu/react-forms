@@ -29,7 +29,7 @@ describe("useListingState", () => {
     expect(result.current.activeFilterCount).toBe(0)
   })
 
-  it("sorts ascending first, flips on the same column, and starts ascending on another column (§25.6)", () => {
+  it("sorts ascending first, flips on the same column, and starts ascending on another column", () => {
     const { result } = renderHook(() => useListingState({ url: false }))
     act(() => result.current.toggleSort("name"))
     expect(result.current.sort).toEqual({ id: "name", desc: false })
@@ -44,7 +44,7 @@ describe("useListingState", () => {
     expect(result.current.sort).toBeNull()
   })
 
-  it("goes back to page 1 when rows-per-page, search, filters or sort change (§25.6)", () => {
+  it("goes back to page 1 when rows-per-page, search, filters or sort change", () => {
     const { result } = renderHook(() => useListingState({ url: false }))
     const toPage3 = () => act(() => result.current.setPage(3))
 
@@ -66,7 +66,7 @@ describe("useListingState", () => {
     expect(result.current.page).toBe(1)
   })
 
-  it("clears the selection when paging, searching, filtering or sorting (§25.6)", () => {
+  it("clears the selection when paging, searching, filtering or sorting", () => {
     const { result } = renderHook(() => useListingState({ url: false }))
     const select = () => act(() => result.current.setSelection(["1", "2"]))
 
@@ -147,7 +147,7 @@ describe("useListingState", () => {
     expect(onValueChange).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }))
   })
 
-  it("keeps search, filters, sort and page in the URL with replaceState (§25.6 browser behaviour)", () => {
+  it("keeps search, filters, sort and page in the URL with replaceState", () => {
     setUrl("/users?tab=1#/components/x")
     const push = vi.spyOn(window.history, "pushState")
     const replace = vi.spyOn(window.history, "replaceState")
@@ -173,7 +173,7 @@ describe("useListingState", () => {
     replace.mockRestore()
   })
 
-  it("restores the view from the URL on reload (§25.6 browser behaviour)", () => {
+  it("restores the view from the URL on reload", () => {
     setUrl("/users?search=ali&sort=-created_at&page=3&per_page=50&view=grid&filter[status][]=active&filter[role]=admin")
     const { result } = renderHook(() => useListingState())
     expect(result.current).toMatchObject({
