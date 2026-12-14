@@ -1,10 +1,10 @@
 "use client"
 
-import { cn, PasswordInput, TextInput, Divider, FormField } from "@javaabu/onu"
+import { cn, PasswordInput, TextInput, Divider } from "@javaabu/onu"
 
 import * as React from "react"
 
-import { AuthLink, AuthShell, CheckboxRow, str, type AuthFormProps } from "./_auth-shell"
+import { AuthField, AuthLink, AuthShell, CheckboxRow, str, type AuthFormProps } from "./_auth-shell"
 
 import { useFormsTranslation } from "../../core/strings"
 
@@ -67,7 +67,7 @@ export function SignInForm({
       classNames={classNames}
       {...props}
     >
-      <FormField label={t("auth_email")} name="email" required>
+      <AuthField label={t("auth_email")} name="email" required>
         <TextInput
           type="email"
           autoComplete="username"
@@ -75,8 +75,8 @@ export function SignInForm({
           dir="ltr"
           defaultValue={defaultValues?.email}
         />
-      </FormField>
-      <FormField
+      </AuthField>
+      <AuthField
         label={t("auth_password")}
         name="password"
         required
@@ -85,7 +85,7 @@ export function SignInForm({
         }
       >
         <PasswordInput autoComplete="current-password" defaultValue={defaultValues?.password} />
-      </FormField>
+      </AuthField>
       {showRemember ? (
         <CheckboxRow name="remember" label={t("auth_remember")} defaultChecked={defaultValues?.remember} />
       ) : null}

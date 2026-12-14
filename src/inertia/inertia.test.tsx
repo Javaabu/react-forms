@@ -6,6 +6,7 @@ import { Form, useFormStatus } from "../components/form"
 import { Text } from "../components/inputs"
 import { mergeAdapters } from "../core/adapter"
 import { FormsProvider } from "../core/provider"
+import { onu } from "../adapters/onu"
 import { html } from "../adapters/html"
 import { LinkButton } from "../components/buttons"
 import { Table, TableHeading } from "../components/listing"
@@ -46,6 +47,7 @@ describe("the Inertia router", () => {
     try {
       const { container } = withInertia(
         <Form
+          components={onu.components}
           action={{ url: "/users/3", method: "patch" }}
           model={{ name: "Ali" }}
           resetOnSuccess
@@ -87,12 +89,15 @@ describe("the Inertia router", () => {
         callbacks.onStart?.({} as never)
         callbacks.onProgress?.({ percentage: 40 } as never)
       })
+      expect(forms[0]).toHaveAttribute("aria-busy", "true")
       expect(screen.getByRole("textbox")).toBeDisabled()
       expect(JSON.parse(screen.getByRole("status").textContent!)).toMatchObject({ progress: 40, processing: true })
       act(() => {
         callbacks.onError?.({ name: "ނަން ލިޔުއްވާ." })
         callbacks.onFinish?.({} as never)
       })
+      expect(forms[0]).not.toHaveAttribute("aria-busy")
+      expect(screen.getByRole("textbox")).toHaveFocus()
       expect(screen.getByText("ނަން ލިޔުއްވާ.")).toBeInTheDocument()
       await act(async () => {
         await callbacks.onSuccess?.(page as never)

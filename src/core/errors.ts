@@ -130,11 +130,14 @@ export function selectErrorBag(errors: unknown, bag?: string | null): FormErrors
 export function errorsFor(errors: FormErrors | null | undefined, name: string | undefined, exact = false): string[] {
   if (!errors || !name) return []
   const key = toDotNotation(name)
-  const own = toArray(errors[name] ?? errors[key])
+  const alias =
+    errors[name] ?? errors[key] ?? Object.entries(errors).find(([field]) => toDotNotation(field) === key)?.[1]
+  const own = toArray(alias)
   if (exact || !name.endsWith("[]")) return own
-  const items = Object.keys(errors)
-    .filter((k) => k.startsWith(`${key}.`) && /^\d+$/.test(k.slice(key.length + 1)))
-    .flatMap((k) => toArray(errors[k]))
+  const items = Object.entries(errors).flatMap(([field, messages]) => {
+    const dotted = toDotNotation(field)
+    return dotted.startsWith(`${key}.`) && /^\d+$/.test(dotted.slice(key.length + 1)) ? toArray(messages) : []
+  })
   return [...own, ...items]
 }
 

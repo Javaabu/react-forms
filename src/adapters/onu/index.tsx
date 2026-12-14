@@ -1,6 +1,6 @@
 "use client"
 
-import { OnuForm } from "./form-scope"
+import { OnuFormLayout } from "./form-layout"
 import * as React from "react"
 import {
   Accordion,
@@ -176,7 +176,13 @@ function OnuErrorSummary({ title, description, items, onSelect, className }: Err
   }
   return (
     <div className="contents" onClickCapture={select}>
-      <ValidationSummary errors={errors} title={title} message={description} labels={labels} className={className} />
+      <ValidationSummary
+        errors={errors}
+        title={items.length ? title : undefined}
+        message={items.length ? description : title}
+        labels={labels}
+        className={className}
+      />
     </div>
   )
 }
@@ -609,7 +615,7 @@ export const onu = defineAdapter({
     else toast(message)
   },
   components: {
-    Form: OnuForm,
+    Form: OnuFormLayout,
     Field: OnuField,
     Label: OnuLabel,
     RequiredMarker: OnuRequiredMarker,

@@ -140,3 +140,7 @@ testAdapter(myUi)
 ```
 
 Without test globals, pass the functions: `testAdapter(myUi, { describe, it })`. Skip a case your kit can't render in jsdom with `skip: ["Date and Time submit Laravel's formats"]`, or wrap renders in your kit's provider with `wrapper`. For other runners, `adapterConformance(myUi)` returns the cases as `{ name, run }` objects.
+
+### Onu form state
+
+Use the react-forms `Form` for validation, focus and processing. The Onu adapter renders a layout inside the native or Inertia form. For custom Onu components, pass `useFieldErrors(name)` to `FormField error` and `useFormStatus().processing` to `SubmitButton processing` or `SaveBar saving`. Set `summary` on the react-forms form to list errors above the fields. Set `disableWhileProcessing={false}` to keep fields editable during submission.

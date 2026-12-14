@@ -30,6 +30,8 @@ describe("error helpers", () => {
     expect(errorsFor(errors, "address[city]")).toEqual(["Required."])
     expect(errorsFor(errors, "tags[]")).toEqual(["Pick one.", "Invalid tag."])
     expect(errorsFor(errors, "tags[]", true)).toEqual(["Pick one."])
+    expect(errorsFor({ "address[city]": "Required." }, "address.city")).toEqual(["Required."])
+    expect(errorsFor({ "tags[1]": "Invalid tag." }, "tags[]")).toEqual(["Invalid tag."])
     expect(errorsFor(errors, "missing")).toEqual([])
   })
 

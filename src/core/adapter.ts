@@ -327,6 +327,8 @@ export interface LatLng {
 }
 
 export interface MapSlotProps {
+  "aria-invalid"?: boolean
+  "aria-describedby"?: string
   id?: string
   disabled?: boolean
   mode: "point" | "radius" | "polygon"

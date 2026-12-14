@@ -7,6 +7,23 @@ import { FormsProvider } from "../../core/provider"
 import { onu } from "."
 
 describe("the Onu error summary", () => {
+  it("focuses the summary for a failed submission without a matching control", async () => {
+    const { container } = render(
+      <FormsProvider ui={onu}>
+        <Form
+          onSubmit={() => {
+            throw new Error()
+          }}
+        >
+          <Text name="name" />
+        </Form>
+      </FormsProvider>,
+    )
+    fireEvent.submit(container.querySelector("form")!)
+    await waitFor(() => expect(container.querySelector("[role=alert]")).toBeInTheDocument())
+    expect(container.querySelector("[data-forms-summary]")).toHaveFocus()
+  })
+
   it("focuses nested fields and opens the tab of a field from its links", async () => {
     const { container } = render(
       <FormsProvider ui={onu}>

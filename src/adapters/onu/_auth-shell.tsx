@@ -8,16 +8,16 @@ import {
   AuthShell as Layout,
   type CardProps,
   FieldErrors,
-  useFieldErrors,
-  useFormDisabled,
+  FormField,
   type FormErrors,
   Label,
   SubmitButton,
 } from "@javaabu/onu"
 
+import { useFormState, useFieldErrors } from "../../core/form-context"
 import { Form, type FormProps } from "../../components/form"
 import type { FormValues } from "../../core/router"
-import { OnuForm } from "./form-scope"
+import { OnuFormLayout } from "./form-layout"
 import * as React from "react"
 
 /**
@@ -91,6 +91,16 @@ export function AuthLink({
   )
 }
 
+export function AuthField(props: React.ComponentProps<typeof FormField>) {
+  const errors = useFieldErrors(props.name)
+  return <FormField {...props} error={errors} disabled={useFormState()?.disabled} />
+}
+
+function AuthSubmit(props: React.ComponentProps<typeof SubmitButton>) {
+  const form = useFormState()
+  return <SubmitButton {...props} processing={form?.processing} disabled={form?.disabled} />
+}
+
 export function CheckboxRow({
   name,
   label,
@@ -106,7 +116,7 @@ export function CheckboxRow({
 }) {
   const id = React.useId()
   const errors = useFieldErrors(name)
-  const disabled = useFormDisabled()
+  const disabled = useFormState()?.disabled
   const errorId = errors.length ? `${id}-error` : undefined
   return (
     <div className="gap-1.5 grid">
@@ -170,7 +180,7 @@ export function AuthShell<V>({
     >
       <Form
         errors={errors}
-        components={{ Form: OnuForm }}
+        components={{ Form: OnuFormLayout }}
         processing={processing}
         onSubmit={
           onSubmit
@@ -197,9 +207,9 @@ export function AuthShell<V>({
           </p>
         ) : null}
         {children}
-        <SubmitButton size="lg" className={cn("touch:min-h-11 w-full", classNames?.submit)}>
+        <AuthSubmit size="lg" className={cn("touch:min-h-11 w-full", classNames?.submit)}>
           {submit}
-        </SubmitButton>
+        </AuthSubmit>
         {after}
       </Form>
     </Layout>

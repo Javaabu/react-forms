@@ -1,10 +1,10 @@
 "use client"
 
-import { PasswordInput, TextInput, FormField } from "@javaabu/onu"
+import { PasswordInput, TextInput } from "@javaabu/onu"
 
 import type * as React from "react"
 
-import { AuthLink, AuthShell, str, type AuthFormProps } from "./_auth-shell"
+import { AuthField, AuthLink, AuthShell, str, type AuthFormProps } from "./_auth-shell"
 
 import { useFormsTranslation } from "../../core/strings"
 
@@ -57,7 +57,7 @@ export function ResetPasswordForm({
       {...props}
     >
       <input type="hidden" name="token" value={token} />
-      <FormField label={t("auth_email")} name="email" required>
+      <AuthField label={t("auth_email")} name="email" required>
         <TextInput
           type="email"
           autoComplete="email"
@@ -66,13 +66,13 @@ export function ResetPasswordForm({
           readOnly={emailReadOnly}
           defaultValue={defaultValues?.email}
         />
-      </FormField>
-      <FormField label={t("auth_newPassword")} name="password" required>
+      </AuthField>
+      <AuthField label={t("auth_newPassword")} name="password" required>
         <PasswordInput autoComplete="new-password" />
-      </FormField>
-      <FormField label={t("auth_confirmPassword")} name="password_confirmation" required>
+      </AuthField>
+      <AuthField label={t("auth_confirmPassword")} name="password_confirmation" required>
         <PasswordInput autoComplete="new-password" />
-      </FormField>
+      </AuthField>
       {extraFields}
     </AuthShell>
   )

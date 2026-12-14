@@ -22,3 +22,7 @@ function CountrySelect({ options, value, onValueChange, name, multiple, ...props
 Slot rules: controlled values (`value` + `onValueChange`, or spread the native props of `Input` / `Textarea`); a named control must submit natively (a native or hidden input); `id`, `aria-invalid` and `aria-describedby` go on the focusable element; the `Field` label already contains the required marker; logical CSS only.
 
 Test an adapter with `testAdapter(myAdapter)` from `@javaabu/forms/testing` (Vitest or Jest, jsdom, `@testing-library/react`). Every slot's props type is exported as `…SlotProps`.
+
+### Onu form state
+
+Use the react-forms `Form` for validation, focus and processing. The Onu adapter renders a layout inside the native or Inertia form. For custom Onu components, pass `useFieldErrors(name)` to `FormField error` and `useFormStatus().processing` to `SubmitButton processing` or `SaveBar saving`. Set `summary` on the react-forms form to list errors above the fields. Set `disableWhileProcessing={false}` to keep fields editable during submission.

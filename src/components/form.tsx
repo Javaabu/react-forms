@@ -12,7 +12,6 @@ import {
   focusFirstInvalid,
   readValidationErrors,
   selectErrorBag,
-  toDotNotation,
   withoutField,
   type FormErrors,
   type ValidationPayload,
@@ -293,14 +292,15 @@ function FormBody<T>(
         return names.includes(name) ? current : { key: externalKey, names: [...names, name] }
       })
       if (formClearErrors && errorsFor(formErrors as FormErrors | undefined, name).length) {
-        formClearErrors(toDotNotation(name))
+        const remaining = withoutField(formErrors ?? {}, name)
+        formClearErrors(...Object.keys(formErrors ?? {}).filter((key) => !(key in remaining)))
       }
     },
     [externalKey, formErrors, formClearErrors, setEdited],
   )
 
   React.useEffect(() => {
-    if (!pendingFocus.current) return
+    if (!pendingFocus.current || processing) return
     pendingFocus.current = false
     if (!focusOnError) return
     if (!focusFirstInvalid(formRef.current, errors)) {
@@ -445,6 +445,15 @@ function FormBody<T>(
     },
     [ref],
   )
+  const transportOwned = !!slot
+  const ariaBusy = formProps["aria-busy"]
+  React.useLayoutEffect(() => {
+    if (!transportOwned || !formRef.current) return
+    if (processing) formRef.current.setAttribute("aria-busy", "true")
+    else if (ariaBusy !== undefined) formRef.current.setAttribute("aria-busy", String(ariaBusy))
+    else formRef.current.removeAttribute("aria-busy")
+  }, [transportOwned, processing, ariaBusy])
+
   const Scope = components?.Form ?? ui.Form
   let content: React.ReactNode = (
     <Scope
@@ -537,7 +546,7 @@ export function ErrorSummary({
   }))
 
   return (
-    <div data-forms-summary tabIndex={-1} className="contents outline-none">
+    <div data-forms-summary tabIndex={-1} className="outline-none">
       <ui.ErrorSummary
         title={title ?? (entries.length ? t("error_summary_title") : message)}
         description={entries.length ? message : undefined}

@@ -138,4 +138,4 @@ Laravel upload validation populates the surrounding form’s field errors. Insid
 
 [ApiSelect](./advanced-usage/api-select.md) and [SignInForm, RegisterForm, ForgotPasswordForm and ResetPasswordForm](./advanced-usage/auth-forms.md) are exported by `@javaabu/forms/onu`. The root exports [useListingState, listingStateToSearchParams, parseListingSearchParams and paginatorProps](./advanced-usage/listing-url.md).
 
-With the Inertia router, Inertia’s Form reads named controls and provides submission state, including for the Onu auth forms. Native and fetch submissions use a native form element.
+With the Inertia router, Inertia’s Form reads named controls and provides submission state, including for the Onu auth forms. Native and fetch submissions use a native form element. The adapter passes field errors and submission state into Onu controls. Both form owners expose `aria-busy` during submission.

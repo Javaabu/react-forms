@@ -50,7 +50,7 @@ export function useDemoLocale() {
 }
 
 /** The same forms on every example page; only the adapter around them changes. */
-export function Demo({ title }: { title: string }) {
+export function Demo({ title, actions }: { title: string; actions?: React.ReactNode }) {
   const { rtl, toggle } = useDemoLocale()
   return (
     <main className="mx-auto max-w-4xl gap-8 p-6 grid">
@@ -102,7 +102,7 @@ export function Demo({ title }: { title: string }) {
           <Forms.File name="attachment" />
           <Forms.Image name="cover" width={800} height={450} />
           <Forms.Text name="company_name" inline label="Inline label" />
-          <Forms.Submit>Save</Forms.Submit>
+          {actions ?? <Forms.Submit>Save</Forms.Submit>}
         </Forms.Form>
       </Forms.Card>
 

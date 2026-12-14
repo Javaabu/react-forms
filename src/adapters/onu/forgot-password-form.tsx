@@ -1,10 +1,10 @@
 "use client"
 
-import { TextInput, FormField } from "@javaabu/onu"
+import { TextInput } from "@javaabu/onu"
 
 import type * as React from "react"
 
-import { AuthLink, AuthShell, str, type AuthFormProps } from "./_auth-shell"
+import { AuthField, AuthLink, AuthShell, str, type AuthFormProps } from "./_auth-shell"
 
 import { useFormsTranslation } from "../../core/strings"
 
@@ -43,9 +43,9 @@ export function ForgotPasswordForm({
       }
       {...props}
     >
-      <FormField label={t("auth_email")} name="email" required>
+      <AuthField label={t("auth_email")} name="email" required>
         <TextInput type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={defaultValues?.email} />
-      </FormField>
+      </AuthField>
       {extraFields}
     </AuthShell>
   )

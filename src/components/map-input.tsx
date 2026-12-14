@@ -147,6 +147,8 @@ export function MapInput(props: MapInputProps) {
     <div className="gap-3 grid">
       <ui.Map
         id={f.id}
+        aria-invalid={f.control["aria-invalid"]}
+        aria-describedby={f.control["aria-describedby"]}
         disabled={disabled}
         className={className}
         mode={mode}

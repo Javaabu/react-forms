@@ -43,7 +43,7 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/form
 - [Icons](docs/basic-usage/icons.md): Blade's bundled icon names on buttons and Icon, icon fonts, how adapters draw them
 - [Validation errors](docs/basic-usage/errors.md): sources, keys, bags, the summary, accessibility
 - [Translations](docs/basic-usage/translations.md): @javaabu/i18n, overriding lines, generated labels, every key
-- [UI adapters](docs/advanced-usage/adapters.md): choosing, replacing components, writing and testing an adapter, every slot
+- [UI adapters](docs/advanced-usage/adapters.md): Onu validation and processing props, choosing and replacing components, writing and testing an adapter, every slot
 - [shadcn/ui](docs/advanced-usage/shadcn.md): createShadcnAdapter and the components it needs
 - [Custom fields](docs/advanced-usage/custom-fields.md): field components of your own that plug into Form (reset, ConditionalWrapper, errors)
 - [Inertia](docs/advanced-usage/inertia.md): the Inertia router, form context, links, fetchRouter, custom routers

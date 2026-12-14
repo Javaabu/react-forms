@@ -1,10 +1,10 @@
 "use client"
 
-import { PasswordInput, TextInput, FormField } from "@javaabu/onu"
+import { PasswordInput, TextInput } from "@javaabu/onu"
 
 import type * as React from "react"
 
-import { AuthLink, AuthShell, CheckboxRow, str, type AuthFormProps } from "./_auth-shell"
+import { AuthField, AuthLink, AuthShell, CheckboxRow, str, type AuthFormProps } from "./_auth-shell"
 
 import { useFormsTranslation } from "../../core/strings"
 
@@ -59,23 +59,23 @@ export function RegisterForm({
       }
       {...props}
     >
-      <FormField label={t("auth_name")} name="name" required>
+      <AuthField label={t("auth_name")} name="name" required>
         <TextInput
           autoComplete="name"
           thaana={nameThaana}
           thaanaToggle={nameThaana}
           defaultValue={defaultValues?.name}
         />
-      </FormField>
-      <FormField label={t("auth_email")} name="email" required>
+      </AuthField>
+      <AuthField label={t("auth_email")} name="email" required>
         <TextInput type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={defaultValues?.email} />
-      </FormField>
-      <FormField label={t("auth_password")} name="password" required>
+      </AuthField>
+      <AuthField label={t("auth_password")} name="password" required>
         <PasswordInput autoComplete="new-password" />
-      </FormField>
-      <FormField label={t("auth_confirmPassword")} name="password_confirmation" required>
+      </AuthField>
+      <AuthField label={t("auth_confirmPassword")} name="password_confirmation" required>
         <PasswordInput autoComplete="new-password" />
-      </FormField>
+      </AuthField>
       {extraFields}
       {termsHref ? (
         <CheckboxRow
