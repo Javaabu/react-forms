@@ -3,6 +3,7 @@
 import * as React from "react"
 import type { RemoteOptions } from "../core/adapter"
 import { getBoundValue, useBindTarget, useOldInput } from "../core/binding"
+import { FieldScopeContext, scopedId, scopedName } from "../core/field-scope"
 import { useUi } from "../core/provider"
 import { useFormsTranslation } from "../core/strings"
 import {
@@ -13,6 +14,7 @@ import {
   useLinkedFrom,
   usePublishField,
   useWatchField,
+  useScopedSelector,
 } from "../core/registry"
 import { isNil, toFormString } from "../support/data"
 import {
@@ -140,7 +142,11 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
   } = rest
 
   const placeholder = placeholderProp || (select2 && allowClear ? t("nothing_selected") : undefined)
-  const id = field.id || nameToId(field.name) || undefined
+  const scope = React.useContext(FieldScopeContext)
+  const fullName = scopedName(scope, field.name)
+  const id = scopedId(scope, field.id) || nameToId(fullName) || undefined
+  const relativeId = field.id || nameToId(field.name)
+  const selector = relativeId ? `#${relativeId}` : field.name
   const initial = useInitialSelection(props)
   const initialKey = initial.join("\u0000")
   const [selected, setInner] = useFieldState<string[]>(field.name, initial, {
@@ -154,11 +160,11 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
   }
 
   // Relations set by other fields (`child="#this"`, `ajaxChild="#this"`) or by this one (`parent`).
-  useLink("child", child, id ? `#${id}` : field.name)
-  useLink("ajax-child", ajaxChild, id ? `#${id}` : field.name)
+  useLink("child", child, selector)
+  useLink("ajax-child", ajaxChild, selector)
   const urls = parseUrls(ajaxUrl)
-  const linkedParent = useLinkedFrom("child", id, field.name)
-  const linkedAjaxParent = useLinkedFrom("ajax-child", id, field.name)
+  const linkedParent = useLinkedFrom("child", id, fullName)
+  const linkedAjaxParent = useLinkedFrom("ajax-child", id, fullName)
   const dynamicUrls = urls && typeof urls === "object" ? urls : undefined
   const cascadeParent = !isAjax && typeof urls === "string" ? (parentProp ?? linkedParent) : undefined
   const urlParent = dynamicUrls ? (parentProp ?? linkedAjaxParent) : undefined
@@ -208,10 +214,11 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
   }, [urlKey])
 
   // Fallback input: shown instead of this select when the parent's value has no options.
+  const parentSelector = useScopedSelector(cascadeParent)
   const parentState = useFlagFor(
     "select-state",
-    cascadeParent ? parseSelector(cascadeParent).id : undefined,
-    cascadeParent ? parseSelector(cascadeParent).name : undefined,
+    parentSelector ? parseSelector(parentSelector).id : undefined,
+    parentSelector ? parseSelector(parentSelector).name : undefined,
   ) as { fallbackActive?: boolean } | undefined
   const hasParentValue = cascade.hasParentValue
   const showFallback =
@@ -220,7 +227,7 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
   const fallbackFlag = React.useMemo(() => ({ active: fallbackActive }), [fallbackActive])
   useFlag("fallback", fallback, fallbackFlag)
   const ownState = React.useMemo(() => ({ fallbackActive }), [fallbackActive])
-  useFlag("select-state", id ? `#${id}` : field.name, ownState)
+  useFlag("select-state", selector, ownState)
 
   const listed = cascade.active ? cascade.options : staticOptions
   const knownValues = new Set(listed.map((o) => o.value))
@@ -273,7 +280,7 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
     <ui.Select
       {...f.control}
       // Laravel reads several values only from `name[]`.
-      name={multiple && !field.name.endsWith("[]") ? `${field.name}[]` : field.name}
+      name={multiple && !fullName.endsWith("[]") ? `${fullName}[]` : fullName}
       disabled={disabled}
       className={className}
       options={remote ? staticOptions : options}

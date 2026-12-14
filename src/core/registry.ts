@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { FieldScopeContext, scopedName, scopedId } from "./field-scope"
 import { before } from "../support/str"
 
 /**
@@ -188,7 +189,9 @@ export const registry = {
 }
 
 /** Publishes a field to the registry while it is mounted. */
-export function usePublishField(entry: FieldEntry | null) {
+export function usePublishField(entry: FieldEntry | null, options: { duplicate?: boolean } = {}) {
+  const scope = React.useContext(FieldScopeContext)
+  const copy = options.duplicate !== false
   const key = React.useMemo(() => Symbol("field"), [])
   const { id, name, kind, value, checked, disabled, label } = entry ?? { kind: "value" as const, value: undefined }
   const active = entry !== null
@@ -196,9 +199,16 @@ export function usePublishField(entry: FieldEntry | null) {
 
   React.useEffect(() => {
     if (!active) return
-    registry.set(key, { id, name, kind, value, checked, disabled, label })
+    const field = { id, name, kind, value, checked, disabled, label }
+    registry.set(key, { ...field, name: name && scopedName(scope, name) })
+    if (!scope || !copy) return
+    const fields = scope.fields
+    fields.set(key, field)
+    return () => {
+      fields.delete(key)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, active, id, name, kind, serialized, checked, disabled, label])
+  }, [key, active, id, name, kind, serialized, checked, disabled, label, scope, copy])
 
   React.useEffect(() => () => registry.delete(key), [key])
 }
@@ -222,11 +232,20 @@ function useRegistryVersion(withDom: boolean) {
   return `${v}:${domVersion}`
 }
 
+/** Selectors declared inside a row refer to fields in that row. */
+export function useScopedSelector(selector: string | null | undefined) {
+  const scope = React.useContext(FieldScopeContext)
+  if (!scope || !selector) return selector
+  const { id, name } = parseSelector(selector)
+  return id ? `#${scopedId(scope, id)}` : scopedName(scope, name ?? "")
+}
+
 /**
  * Follows another field by selector (`#id`, `[name=x]` or a name): registered
  * Onu-based fields first, then plain DOM inputs (for markup you wrote yourself).
  */
-export function useWatchField(selector: string | null | undefined): WatchedField {
+export function useWatchField(relativeSelector: string | null | undefined): WatchedField {
+  const selector = useScopedSelector(relativeSelector)
   const version = useRegistryVersion(!!selector)
   // Re-read the DOM after mount too: the element may render after this component.
   const mounted = React.useSyncExternalStore(
@@ -245,7 +264,8 @@ export function useWatchField(selector: string | null | undefined): WatchedField
 }
 
 /** Registers a link from this component to another field (`child`, `ajaxChild`, `fallback`). */
-export function useLink(kind: string, target: string | null | undefined, value: string | null | undefined) {
+export function useLink(kind: string, relativeTarget: string | null | undefined, value: string | null | undefined) {
+  const target = useScopedSelector(relativeTarget)
   const key = React.useMemo(() => Symbol(kind), [kind])
   React.useEffect(() => {
     if (!target || !value) return
@@ -264,7 +284,8 @@ export function useLinkedFrom(kind: string, id: string | undefined, name: string
 }
 
 /** Publishes a flag about another field while mounted. */
-export function useFlag(kind: string, target: string | null | undefined, value: unknown) {
+export function useFlag(kind: string, relativeTarget: string | null | undefined, value: unknown) {
+  const target = useScopedSelector(relativeTarget)
   const key = React.useMemo(() => Symbol(kind), [kind])
   React.useEffect(() => {
     if (!target) return

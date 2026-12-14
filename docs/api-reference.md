@@ -9,7 +9,7 @@ sidebar_position: 1.45
 | --- | --- | --- |
 | `@javaabu/forms` | Every component, `FormsProvider`, hooks, helpers, the adapter types, `fetchRouter` | React, `@javaabu/i18n` |
 | `@javaabu/forms/html` | `html` (the default adapter), `pageWindow` | |
-| `@javaabu/forms/onu` | `onu`, `colorToVariant` | `@javaabu/onu` |
+| `@javaabu/forms/onu` | `onu`, `colorToVariant`, `AdditionalFilesUpload` | `@javaabu/onu` |
 | `@javaabu/forms/onu/editor` | `onuEditor` (`Wysiwyg` slot) | Onu's Tiptap peers |
 | `@javaabu/forms/onu/maps` | `onuMaps` (`Map` slot) | Onu's map peers |
 | `@javaabu/forms/shadcn` | `createShadcnAdapter`, `colorToShadcnVariant`, `ShadcnComponents` | Your shadcn components |
@@ -24,6 +24,8 @@ Every module is marked `"use client"`. Builds: ESM (`.js`), CommonJS (`.cjs`) an
 | Group | Components | Page |
 | --- | --- | --- |
 | Forms | `Form`, `FormGroup`, `Label`, `LabelRequired`, `InputHelp`, `Errors`, `ErrorSummary`, `Model`, `OldInput` | [Forms and buttons](./basic-usage/forms-and-buttons), [Errors](./basic-usage/errors), [Model binding](./basic-usage/model-binding) |
+| Collections | `RepeatingGroup`, `useRepeatingGroup`, `useScopedFieldName` | [Repeating groups](./basic-usage/repeating-groups) |
+| Attachments | `useAttachments`, `createXhrUploader`, `xhrUpload`, `UploadError` | [Files](./basic-usage/file-inputs) |
 | Inputs | `Input`, `Text`, `Email`, `Password`, `Number`, `Tel`, `Url`, `Hidden`, `Latitude`, `Longitude`, `Textarea` | [Inputs and textarea](./basic-usage/inputs-and-textarea) |
 | Choices | `Checkbox`, `Radio`, `Select`, `Select2` | [Checkboxes and radios](./basic-usage/checkbox-and-radio), [Selects](./basic-usage/select-elements), [Select2](./basic-usage/select2) |
 | Dates, files, rich text, maps | `Date`, `Datetime`, `Time`, `File`, `FileUpload`, `Image`, `ImageUpload`, `Wysiwyg`, `MapInput` | [Dates](./basic-usage/dates), [Files](./basic-usage/file-inputs), [WYSIWYG](./basic-usage/wysiwyg), [Map input](./basic-usage/map-input) |

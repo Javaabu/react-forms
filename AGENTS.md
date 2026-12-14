@@ -23,6 +23,8 @@
 
 ## Rules
 
+- React Forms owns model binding, scoped names, submitted data, validation, form transport and collection changes. Adapters render resolved state and send actions back to the core. Design-only does not mean stateless. Focus, disclosure and keyboard interaction belong to the UI. See [adapter responsibilities](docs/advanced-usage/adapters.md#collection-ownership).
+
 - Keep the Blade API: same component names (PascalCase), attributes (camelCase), value precedence, labels and ids. Record every component, attribute and behaviour change in `docs/parity.md`, and intentional differences in `docs/migrating-from-blade.md`.
 - `src/core` and `src/components` never import a UI kit. New UI needs a slot in `src/core/adapter.ts`, an HTML implementation, adapter implementations where they exist, and a conformance case in `src/testing`.
 - Slots are controlled, submit natively, and put `id` / `aria-*` on the focusable element (see `docs/advanced-usage/adapters.md`).

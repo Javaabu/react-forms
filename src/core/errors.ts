@@ -178,8 +178,6 @@ export function findField(root: ParentNode | null | undefined, name: string): HT
  */
 export function revealField(el: HTMLElement) {
   el.dispatchEvent(new CustomEvent("forms:reveal", { bubbles: true }))
-  // Onu's containers listen for their own event name.
-  el.dispatchEvent(new CustomEvent("onu:reveal", { bubbles: true }))
 }
 
 /** The element to focus for a control: a visually hidden native input hands over to its visible sibling. */

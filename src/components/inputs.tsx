@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { useFieldValue } from "../core/binding"
+import { FieldScopeContext, scopedName, scopedId } from "../core/field-scope"
 import { useUi } from "../core/provider"
 import { useFlagFor, usePublishField } from "../core/registry"
 import { setNativeValue } from "../core/thaana"
@@ -82,7 +83,9 @@ function TextLikeField(props: InputProps) {
     onChange,
     ...inputProps
   } = rest
-  const fallback = useFallback(field.id || nameToId(field.name) || undefined, field.name)
+  const scope = React.useContext(FieldScopeContext)
+  const fullName = scopedName(scope, field.name)
+  const fallback = useFallback(scopedId(scope, field.id) || nameToId(fullName) || undefined, fullName)
   const f = useField({ ...field, placeholder, showPlaceholder, disabled: field.disabled || fallback?.disabled })
   const fieldValue = useFieldValue(field.name, field.model, field.default)
   // Like Blade, password fields never echo a value back.
@@ -91,14 +94,17 @@ function TextLikeField(props: InputProps) {
     controlled: value === undefined ? undefined : toFormString(value),
   })
 
-  usePublishField({
-    id: f.id,
-    name: field.name,
-    kind: "value",
-    value: current,
-    disabled: f.disabled,
-    label: f.labelText,
-  })
+  usePublishField(
+    {
+      id: f.id,
+      name: field.name,
+      kind: "value",
+      value: current,
+      disabled: f.disabled,
+      label: f.labelText,
+    },
+    { duplicate: type !== "password" },
+  )
 
   const ltr = NO_THAANA.has(type)
   const input = (
@@ -253,17 +259,20 @@ export function Hidden({ name, id, model, default: defaultValue, value, disabled
         ? fieldValue.map(toFormString)
         : toFormString(fieldValue)
 
-  usePublishField({ id, name, kind: "value", value: resolved, disabled })
-
+  const scope = React.useContext(FieldScopeContext)
+  const fullName = scopedName(scope, name)
+  const fullId = scopedId(scope, id)
+  const isDisabled = disabled || scope?.disabled
+  usePublishField({ id: fullId, name, kind: "value", value: resolved, disabled: isDisabled })
   if (Array.isArray(resolved)) {
-    const inputName = name.endsWith("[]") ? name : `${name}[]`
+    const inputName = fullName.endsWith("[]") ? fullName : `${fullName}[]`
     return (
       <>
         {resolved.map((item, i) => (
-          <input key={i} type="hidden" name={inputName} value={item} disabled={disabled} form={form} />
+          <input key={i} type="hidden" name={inputName} value={item} disabled={isDisabled} form={form} />
         ))}
       </>
     )
   }
-  return <input type="hidden" id={id} name={name} value={resolved} disabled={disabled} form={form} />
+  return <input type="hidden" id={fullId} name={fullName} value={resolved} disabled={isDisabled} form={form} />
 }

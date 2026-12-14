@@ -2,6 +2,18 @@ import type { FormsMessages } from "./en"
 
 /** Dhivehi strings. The first group is javaabu/forms `lang/dv/strings.php`. */
 export const dv: FormsMessages = {
+  repeat_min: "މަދުވެގެން :count",
+  repeat_max: "ގިނަވެގެން :count",
+  repeat_item: "އައިޓަމް :index",
+  repeat_add: "އައިޓަމެއް އިތުރުކުރޭ",
+  repeat_remove: "އައިޓަމް :index ނައްތާލާ",
+  repeat_up: "އައިޓަމް :index މައްޗަށް",
+  repeat_down: "އައިޓަމް :index ތިރިއަށް",
+  repeat_duplicate: "އައިޓަމް :index ގެ ކޮޕީއެއް ހަދާ",
+  repeat_empty: "އަދި އެއްވެސް އައިޓަމެއް ނެތް",
+  repeat_added: "އައިޓަމް :index އިތުރުކުރެވިއްޖެ",
+  repeat_removed: "އައިޓަމް :index ނައްތާލެވިއްޖެ",
+  repeat_moved: "އައިޓަމް :index ވަނަ ތަނަށް ބަދަލުކުރެވިއްޖެ",
   select_parent_first: "ފުރަތަމަ :parent އިޚްތިޔާރު ކުރައްވާ",
   auth_email: "އީމެއިލް",
   auth_password: "ޕާސްވޯޑް",

@@ -3,11 +3,14 @@
 import * as React from "react"
 
 import type { ModelProp } from "../core/binding"
-import { useFieldErrors, useFormState } from "../core/form-context"
+import { FieldScopeContext, scopedId, scopedName, useScopedFieldName } from "../core/field-scope"
+import { useFieldErrors, useFormState, useResetVersion } from "../core/form-context"
 import { useUi } from "../core/provider"
 import { useFormsTranslation } from "../core/strings"
 import { nameToId, nameToLabel } from "../support/str"
 import { useSyncedState } from "../support/use-synced-state"
+
+export { useResetVersion } from "../core/form-context"
 
 /** Props shared by every form field, named after the javaabu/forms Blade attributes (camelCase). */
 export interface FieldProps {
@@ -55,12 +58,13 @@ export function useFieldNames({
   placeholder,
   showPlaceholder,
 }: Pick<FieldProps, "name" | "id" | "label"> & PlaceholderProps) {
+  const scope = React.useContext(FieldScopeContext)
   const { translate } = useFormsTranslation()
   const generated = React.useMemo(() => translate(nameToLabel(name)), [name, translate])
   const resolvedLabel = label === undefined || label === null || label === "" ? generated : label
   const labelText = typeof resolvedLabel === "string" ? resolvedLabel : generated
   return {
-    id: id || nameToId(name) || undefined,
+    id: scopedId(scope, id) || nameToId(scopedName(scope, name)) || undefined,
     label: resolvedLabel,
     labelText,
     placeholder: placeholder || (showPlaceholder ? labelText : undefined),
@@ -97,6 +101,8 @@ export interface UseFieldOptions extends Omit<FieldProps, "model" | "default">, 
 export function useField(options: UseFieldOptions) {
   const ui = useUi()
   const form = useFormState()
+  const scope = React.useContext(FieldScopeContext)
+  const name = scopedName(scope, options.name)
   const names = useFieldNames(options)
   const generatedId = React.useId()
   const id = options.controlId ?? names.id
@@ -104,7 +110,7 @@ export function useField(options: UseFieldOptions) {
   const errors = useFieldErrors(options.name)
   const shownErrors = options.showErrors === false ? [] : errors
   const invalid = shownErrors.length > 0
-  const disabled = !!options.disabled || !!form?.disabled
+  const disabled = !!options.disabled || !!form?.disabled || !!scope?.disabled
   const helpId = options.help ? `${baseId}-help` : undefined
   const errorId = invalid ? `${baseId}-error` : undefined
   const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined
@@ -112,7 +118,7 @@ export function useField(options: UseFieldOptions) {
 
   const control = {
     id,
-    name: options.name,
+    name,
     required: options.required || undefined,
     disabled: disabled || undefined,
     "aria-invalid": invalid || undefined,
@@ -122,7 +128,7 @@ export function useField(options: UseFieldOptions) {
   const wrap = (children: React.ReactNode, overrides: { label?: React.ReactNode; help?: React.ReactNode } = {}) => (
     <ui.Field
       id={id}
-      name={options.name}
+      name={name}
       label={"label" in overrides ? overrides.label : options.labelInControl ? undefined : markedLabel}
       labelId={`${baseId}-label`}
       hideLabel={options.showLabel === false}
@@ -207,30 +213,18 @@ export interface FieldStateOptions<T> {
   key?: unknown
 }
 
-/**
- * The surrounding form's reset version as it applies to the field `name`: it follows
- * resets that include the field and stays put on those that don't.
- */
-export function useResetVersion(name: string): number {
-  const form = useFormState()
-  const version = form?.resetVersion ?? 0
-  const resets = !form || !form.resetNames || form.resetNames.includes(name)
-  const [applied, setApplied] = React.useState(version)
-  if (resets && applied !== version) setApplied(version)
-  return resets ? version : applied
-}
-
 export function useFieldState<T>(name: string, initial: T, options: FieldStateOptions<T> = {}) {
   const form = useFormState()
   const resetVersion = useResetVersion(name)
+  const submittedName = useScopedFieldName(name)
   const [own, setOwn] = useSyncedState(initial, `${String(options.key ?? JSON.stringify(initial))}:${resetVersion}`)
   const set = React.useCallback(
     (next: T) => {
       setOwn(next)
-      form?.clearErrors(name)
+      form?.clearErrors(submittedName)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [name, form?.clearErrors, setOwn],
+    [submittedName, form?.clearErrors, setOwn],
   )
 
   return [options.controlled !== undefined ? options.controlled : own, set] as const

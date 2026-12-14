@@ -13,6 +13,7 @@ import {
   readValidationErrors,
   selectErrorBag,
   withoutField,
+  toDotNotation,
   type FormErrors,
   type ValidationPayload,
 } from "../core/errors"
@@ -148,6 +149,10 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     <Owner
       {...rest}
       encType={files ? "multipart/form-data" : rest.encType}
+      onReset={(event: React.FormEvent<HTMLFormElement>) => {
+        rest.onReset?.(event)
+        if (!event.defaultPrevented) setTransportReset((current) => ({ version: current.version + 1, names: null }))
+      }}
       action={route.url}
       method={isSpoofed(verb as HttpMethod) ? "post" : verb}
       options={{
@@ -249,12 +254,20 @@ function FormBody<T>(
     ...selectErrorBag(pageErrors ?? config.errors, errorBag),
     ...errorsProp,
   }
-  const externalKey = JSON.stringify(external)
-  const [edited, setEdited] = React.useState<{ key: string; names: string[] }>({ key: externalKey, names: [] })
+  const externalKey = JSON.stringify([external, (transportReset ?? reset).version])
+  const [edited, setEdited] = React.useState<{ key: string; names: string[]; moved?: FormErrors }>({
+    key: externalKey,
+    names: [],
+  })
   const editedNames = edited.key === externalKey ? edited.names : []
   let visible = external
   for (const name of editedNames) visible = withoutField(visible, name)
-  const merged = { ...visible, ...slot?.errors, ...serverErrors }
+  const merged = {
+    ...visible,
+    ...(edited.key === externalKey ? edited.moved : undefined),
+    ...slot?.errors,
+    ...serverErrors,
+  }
   const mergedKey = JSON.stringify(merged)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `mergedKey` stands for the contents of `merged`.
   const errors = React.useMemo<FormErrors>(() => merged, [mergedKey])
@@ -289,7 +302,9 @@ function FormBody<T>(
       })
       setEdited((current) => {
         const names = current.key === externalKey ? current.names : []
-        return names.includes(name) ? current : { key: externalKey, names: [...names, name] }
+        const moved = current.key === externalKey && current.moved ? withoutField(current.moved, name) : undefined
+        if (names.includes(name) && current.moved === moved) return current
+        return { key: externalKey, names: names.includes(name) ? names : [...names, name], moved }
       })
       if (formClearErrors && errorsFor(formErrors as FormErrors | undefined, name).length) {
         const remaining = withoutField(formErrors ?? {}, name)
@@ -298,6 +313,50 @@ function FormBody<T>(
     },
     [externalKey, formErrors, formClearErrors, setEdited],
   )
+
+  // Rows keep their errors when they move. Laravel indexes by the submitted position.
+  function reindexErrors(name: string, positions: number[]) {
+    const base = toDotNotation(name)
+    const removed: string[] = []
+    const moved: FormErrors = {}
+    const movedServer: FormErrors = {}
+    for (const [key, messages] of Object.entries(errors)) {
+      const path = toDotNotation(key)
+      if (path === base) {
+        removed.push(key)
+        continue
+      }
+      if (!path.startsWith(base + ".")) continue
+      const [index, ...rest] = path.slice(base.length + 1).split(".")
+      if (!index || !/^\d+$/.test(index)) continue
+      const position = positions[Number(index)]
+      if (position === Number(index)) continue
+      removed.push(key)
+      if (position !== undefined && position >= 0) {
+        const destination = serverErrors?.[key] !== undefined ? movedServer : moved
+        destination[[base, position, ...rest].join(".")] = messages
+      }
+    }
+    if (!removed.length) return
+    setEdited((current) => {
+      const previous = current.key === externalKey ? current : undefined
+      const next = { ...previous?.moved }
+      for (const key of removed) delete next[key]
+      return {
+        key: externalKey,
+        names: [...new Set([...(previous?.names ?? []), ...removed])],
+        moved: { ...next, ...moved },
+      }
+    })
+    const transportKeys = removed.filter((key) => formErrors?.[key] !== undefined)
+    if (transportKeys.length) formClearErrors?.(...transportKeys)
+    setServerErrors((current) => {
+      const next = { ...current }
+      for (const key of removed) delete next[key]
+      Object.assign(next, movedServer)
+      return Object.keys(next).length ? next : null
+    })
+  }
 
   React.useEffect(() => {
     if (!pendingFocus.current || processing) return
@@ -431,6 +490,7 @@ function FormBody<T>(
     message,
     setErrors,
     clearErrors,
+    reindexErrors,
     resetVersion: (transportReset ?? reset).version,
     resetNames: (transportReset ?? reset).names,
     formRef,
@@ -489,6 +549,10 @@ function FormBody<T>(
         aria-busy={processing || undefined}
         onSubmit={handleSubmit}
         onChange={handleChange}
+        onReset={(event) => {
+          formProps.onReset?.(event)
+          if (!event.defaultPrevented) setReset((current) => ({ version: current.version + 1, names: null }))
+        }}
       >
         {content}
       </form>

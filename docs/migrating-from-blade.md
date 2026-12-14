@@ -71,3 +71,7 @@ Attributes become camelCase props (`show-label` → `showLabel`, `:options="$x"`
 Every component and attribute, with its Blade counterpart, is in [Parity with javaabu/forms](./parity).
 
 With Inertia, configure `router={inertia}` and render the same named fields. React descendants can access Inertia’s form context. See [Inertia](./advanced-usage/inertia).
+
+## Dynamic collections
+
+Use [RepeatingGroup](./basic-usage/repeating-groups) for client-side rows and relative field names. The React component handles reordering, duplication and nested validation paths. Blade templates render repeated fields explicitly. The Onu integration also offers [additional attachments](./basic-usage/file-inputs#additional-attachments-with-onu).

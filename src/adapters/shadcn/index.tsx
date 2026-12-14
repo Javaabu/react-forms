@@ -255,6 +255,8 @@ function HiddenValues({
 export function createShadcnAdapter(c: ShadcnComponents, options: ShadcnAdapterOptions = {}): FormsAdapter {
   const components: Partial<FormsComponents> = {}
   const Fallback = html.components
+  // The shared collection layout renders actions with this adapter’s Button slot.
+  if (c.Button) components.RepeatingGroup = Fallback.RepeatingGroup
 
   if (c.Label) {
     const L = c.Label

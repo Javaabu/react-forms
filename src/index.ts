@@ -206,3 +206,9 @@ export {
   type ListingController,
   type UseListingStateOptions,
 } from "./core/use-listing-state"
+export * from "./support/xhr-upload"
+
+export { RepeatingGroup, type RepeatingGroupProps } from "./components/repeating-group"
+export { useRepeatingGroup, type RepeatingGroupOptions, type RepeatingGroupRow } from "./core/repeating-group"
+export { useScopedFieldName } from "./core/field-scope"
+export { useAttachments, type AttachmentChanges, type AttachmentOptions } from "./components/use-attachments"

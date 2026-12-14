@@ -510,8 +510,30 @@ export interface PaginationSlotProps {
 /* The adapter                                                                */
 /* -------------------------------------------------------------------------- */
 
+/** Collection identity and actions come from the form. Adapters own layout and focus. */
+export interface RepeatingGroupSlotProps {
+  rows: { key: string }[]
+  label?: React.ReactNode
+  addLabel?: React.ReactNode
+  emptyText?: React.ReactNode
+  limitsText?: React.ReactNode
+  itemLabel?: (index: number) => React.ReactNode
+  disabled?: boolean
+  collapsible?: boolean
+  canAdd: boolean
+  canRemove: boolean
+  canDuplicate?: boolean
+  onAdd: () => void
+  onRemove: (index: number) => void
+  onMove?: (from: number, to: number) => void
+  onDuplicate?: (index: number) => void
+  renderRow: (index: number) => React.ReactNode
+  className?: string
+}
+
 /** Every slot an adapter can implement. Missing slots render with the HTML base adapter. */
 export interface FormsComponents {
+  RepeatingGroup: React.ComponentType<RepeatingGroupSlotProps>
   Form: React.ComponentType<FormSlotProps>
   Field: React.ComponentType<FieldSlotProps>
   Label: React.ComponentType<LabelSlotProps>

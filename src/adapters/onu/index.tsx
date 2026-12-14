@@ -1,5 +1,7 @@
 "use client"
 
+import { OnuRepeatingGroup } from "./repeating-group"
+
 export type { AuthLabelKey, AuthUsernameField } from "./_auth-shell"
 
 import { OnuFormLayout } from "./form-layout"
@@ -196,7 +198,7 @@ function OnuErrorSummary({ title, description, items, onSelect, className }: Err
 function OnuInput({ prepend, append, thaana, thaanaToggle, type, size: _size, ...props }: InputSlotProps) {
   const common = { ...props, startAddon: prepend, endAddon: append }
   if (type === "password") return <PasswordInput {...common} />
-  return <TextInput {...common} type={type} thaana={thaana} thaanaToggle={thaanaToggle} urlProtocol={false} />
+  return <TextInput {...common} type={type} thaana={thaana} thaanaToggle={thaanaToggle} />
 }
 
 function OnuTextarea({ thaana, ...props }: TextareaSlotProps) {
@@ -617,6 +619,7 @@ export const onu = defineAdapter({
     else toast(message)
   },
   components: {
+    RepeatingGroup: OnuRepeatingGroup,
     Form: OnuFormLayout,
     Field: OnuField,
     Label: OnuLabel,

@@ -102,3 +102,18 @@ The HTML adapter renders a native `<input type="file">`; for images, a preview w
 # Accessibility
 
 The file input is a native `<input type="file">` in every adapter, so it works with the keyboard. The image preview uses the label as its alt text.
+
+## Additional attachments with Onu
+
+Import `AdditionalFilesUpload` from `@javaabu/forms/onu` inside a form configured with the Onu adapter. Use `files` on the form. The field reads an existing attachment list from the model or an explicit `existing` prop.
+
+```tsx
+<Form files action="/documents" model={{ docs: [{ id: 7, name: "Report.pdf" }] }}>
+  <AdditionalFilesUpload name="docs" label="Documents" maxFiles={4} thaana />
+  <Submit>Save</Submit>
+</Form>
+```
+
+Removals submit as `docs[removed][]`. Each addition submits a file, display name and description under `docs[added][0]`. Set `withName` or `withDescription` to false to omit that metadata. Use `value` and `onValueChange` for external control, or `defaultValue` for initial changes. The headless `useAttachments` hook manages additions, removals, edits, restoration and available capacity.
+
+For immediate uploads directly through Onu's `FileInput`, import `createXhrUploader` from `@javaabu/forms` and supply the resulting callback as `upload`. Supply your own headers and map structured responses to an ID with `getValue`. The lower-level `xhrUpload` accepts a file, progress and abort context, and request options. Failed requests reject with `UploadError`. These helpers do not submit the surrounding form.

@@ -165,19 +165,22 @@ function FileComponent(props: FileProps) {
   const help = field.help ?? (showHint ? rules.hint : undefined)
   const f = useField({ ...field, help })
   const existing = useExistingFile({ ...field, collection, conversion, ignoreAccessor })
-  const { anchor, busy, upload: uploadFile, remove: removeFile } = useFormUpload(field.name, onUploaded)
+  const { anchor, busy, upload: uploadFile, remove: removeFile } = useFormUpload(f.control.name, onUploaded)
   // A reset remounts the input, which clears the picked file.
   const resetVersion = useResetVersion(field.name)
   const [picked, setPicked] = useSyncedState(false, resetVersion)
 
-  usePublishField({
-    id: f.id,
-    name: field.name,
-    kind: "value",
-    value: picked ? "file" : (existing?.url ?? ""),
-    disabled: f.disabled,
-    label: f.labelText,
-  })
+  usePublishField(
+    {
+      id: f.id,
+      name: field.name,
+      kind: "value",
+      value: picked ? "file" : (existing?.url ?? ""),
+      disabled: f.disabled,
+      label: f.labelText,
+    },
+    { duplicate: false },
+  )
 
   return f.wrap(
     <span ref={anchor} className="gap-2 flex flex-col">
@@ -187,7 +190,7 @@ function FileComponent(props: FileProps) {
           key={resetVersion}
           {...f.control}
           // An uploading input posts on its own, so it must not be part of the form's submit.
-          name={upload ? "" : field.name}
+          name={upload ? "" : f.control.name}
           disabled={f.disabled || !!busy || undefined}
           accept={rules.accept}
           maxSize={rules.maxSize ? rules.maxSize * 1024 : undefined}
@@ -305,21 +308,24 @@ function ImageComponent(props: ImageProps) {
     ) : undefined)
   const f = useField({ ...field, help })
   const existing = useExistingFile({ ...field, collection, conversion, ignoreAccessor })
-  const { anchor, busy, upload: uploadFile, remove: removeFile } = useFormUpload(field.name, onUploaded)
+  const { anchor, busy, upload: uploadFile, remove: removeFile } = useFormUpload(f.control.name, onUploaded)
   const resetVersion = useResetVersion(field.name)
   const [value, setValue] = useSyncedState<File | string | null>(
     existing?.url ?? null,
     `${existing?.url ?? ""}:${resetVersion}`,
   )
 
-  usePublishField({
-    id: f.id,
-    name: field.name,
-    kind: "value",
-    value: value ? "image" : "",
-    disabled: f.disabled,
-    label: f.labelText,
-  })
+  usePublishField(
+    {
+      id: f.id,
+      name: field.name,
+      kind: "value",
+      value: value ? "image" : "",
+      disabled: f.disabled,
+      label: f.labelText,
+    },
+    { duplicate: false },
+  )
 
   // Blade's ratio is height ÷ width (a padding percentage); the slot's is width ÷ height.
   const bladeRatio = circle ? 1 : (aspectRatio ?? (width ? height / width : 1))
@@ -330,7 +336,7 @@ function ImageComponent(props: ImageProps) {
       <ui.Image
         key={resetVersion}
         {...f.control}
-        name={upload ? "" : field.name}
+        name={upload ? "" : f.control.name}
         disabled={f.disabled || !!busy || undefined}
         alt={f.labelText}
         accept={rules.accept}

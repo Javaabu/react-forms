@@ -3,6 +3,18 @@
  * placeholders use Laravel's `:name` style so translations can be copied across.
  */
 export const en = {
+  repeat_min: "Minimum :count",
+  repeat_max: "Maximum :count",
+  repeat_item: "Item :index",
+  repeat_add: "Add item",
+  repeat_remove: "Remove item :index",
+  repeat_up: "Move item :index up",
+  repeat_down: "Move item :index down",
+  repeat_duplicate: "Duplicate item :index",
+  repeat_empty: "No items yet",
+  repeat_added: "Item :index added",
+  repeat_removed: "Item :index removed",
+  repeat_moved: "Item moved to position :index",
   select_parent_first: "Select :parent first",
   auth_email: "Email",
   auth_password: "Password",

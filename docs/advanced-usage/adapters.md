@@ -144,3 +144,11 @@ Without test globals, pass the functions: `testAdapter(myUi, { describe, it })`.
 ### Onu form state
 
 Use the react-forms `Form` for validation, focus and processing. The Onu adapter renders a layout inside the native or Inertia form. For custom Onu components, pass `useFieldErrors(name)` to `FormField error` and `useFormStatus().processing` to `SubmitButton processing` or `SaveBar saving`. Set `summary` on the react-forms form to list errors above the fields. Set `disableWhileProcessing={false}` to keep fields editable during submission.
+
+## Collection ownership
+
+React Forms owns the submitted values, row identity, limits, error paths and reset behaviour. A UI kit owns presentation and transient interaction state such as focus and disclosure. This keeps the same form usable when a project changes adapters.
+
+The `RepeatingGroup` slot receives stable `rows` keys, `renderRow(index)`, display labels, action callbacks and resolved `canAdd`, `canRemove` and `canDuplicate` flags. Key each row by `row.key`. Render the scoped children even when collapsed. Keep action buttons out of the submit path with `type="button"`. Hide unsupported actions when their callbacks are absent. Listen for reveal requests before focusing an invalid field.
+
+The Onu adapter maps `rows` to `items` and delegates focus and disclosure to Onu. HTML and shadcn share the same accessible row layout, using the active adapter's Button slot. See [repeating groups](../basic-usage/repeating-groups).

@@ -4,7 +4,9 @@ import * as React from "react"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 import type { FormsAdapter } from "../core/adapter"
+import { focusFirstInvalid } from "../core/errors"
 import { FormsProvider } from "../core/provider"
+import { RepeatingGroup } from "../components/repeating-group"
 import { Form } from "../components/form"
 import { Text, Number as NumberField, Hidden } from "../components/inputs"
 import { Textarea } from "../components/textarea"
@@ -88,6 +90,54 @@ export function adapterConformance(
     )
 
   const cases: ConformanceCase[] = [
+    {
+      name: "RepeatingGroup keeps collapsed fields in submission and reveals invalid fields",
+      run: async () => {
+        const { container } = mount(
+          <Form>
+            <RepeatingGroup name="members" defaultValue={[{ name: "އަލީ" }]} collapsible>
+              <Text name="name" thaana />
+            </RepeatingGroup>
+          </Form>,
+        )
+        const toggle = screen.getByRole("button", { expanded: true })
+        fireEvent.click(toggle)
+        equal(toggle.getAttribute("aria-expanded"), "false", "collapsed")
+        equal(formData(container).get("members[0][name]"), "އަލީ", "collapsed field submits")
+        act(() => {
+          focusFirstInvalid(container, { "members.0.name": "Invalid name" })
+        })
+        await waitFor(() =>
+          check(document.activeElement === screen.getByDisplayValue("އަލީ"), "focus inside the revealed row"),
+        )
+        equal(toggle.getAttribute("aria-expanded"), "true", "revealed")
+      },
+    },
+    {
+      name: "RepeatingGroup keeps edited rows and indexed field names together",
+      run: () => {
+        const { container } = mount(
+          <Form model={{ members: [{ name: "ހަސަން" }, { name: "އާމިނަތު" }] }}>
+            <RepeatingGroup name="members" min={1} max={3} duplicatable collapsible addLabel="Add member">
+              <Text name="name" thaana />
+            </RepeatingGroup>
+          </Form>,
+        )
+        const first = screen.getByDisplayValue("ހަސަން")
+        fireEvent.change(first, { target: { value: "އަލީ" } })
+        fireEvent.click(screen.getByRole("button", { name: "Move item 1 down" }))
+        equal(first.getAttribute("name"), "members[1][name]", "moved row keeps its control")
+        equal(formData(container).get("members[1][name]"), "އަލީ", "moved value")
+        fireEvent.click(screen.getByRole("button", { name: "Duplicate item 2" }))
+        equal(formData(container).get("members[2][name]"), "އަލީ", "copy uses the current value")
+        check(screen.getByRole("button", { name: "Add member" }).hasAttribute("disabled"), "respect max")
+        fireEvent.click(screen.getByRole("button", { name: "Remove item 1" }))
+        fireEvent.click(screen.getByRole("button", { name: "Remove item 2" }))
+        check(screen.getByRole("button", { name: "Remove item 1" }).hasAttribute("disabled"), "respect min")
+        fireEvent.click(screen.getByRole("button", { name: "Add member" }))
+        equal(formData(container).get("members[1][name]"), "", "new empty row")
+      },
+    },
     {
       name: "Form renders a <form> with the method, action, _method and _token",
       run: () => {

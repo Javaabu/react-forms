@@ -7,6 +7,7 @@ import * as Forms from "../../src"
 const article = {
   title: "Harbour works update",
   slug: "harbour-works-update",
+  contributors: [{ name: "ހަސަން" }, { name: "އާމިނަތު" }],
   body: "First line\nSecond line",
   status: "draft",
   category: { id: 2, name: "News" },
@@ -77,6 +78,16 @@ export function Demo({ title, actions }: { title: string; actions?: React.ReactN
           <Forms.Text name="title" required />
           <Forms.Text name="title_dv" label="ސުރުޚީ" thaana />
           <Forms.Text name="slug" help="Used in the article's URL." />
+          <Forms.RepeatingGroup
+            name="contributors"
+            label={rtl ? "ލިޔުންތެރިން" : "Contributors"}
+            min={1}
+            max={5}
+            duplicatable
+            collapsible
+          >
+            <Forms.Text name="name" label={rtl ? "ނަން" : "Name"} thaana required />
+          </Forms.RepeatingGroup>
           <Forms.Textarea name="body" rows={3} />
           <Forms.Wysiwyg name="content" />
           <Forms.Select name="status" options={{ draft: "Draft", published: "Published" }} />

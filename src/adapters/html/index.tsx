@@ -1,5 +1,7 @@
 "use client"
 
+import { HtmlRepeatingGroup } from "./repeating-group"
+
 import * as React from "react"
 
 import {
@@ -1042,6 +1044,7 @@ const element = <T extends keyof React.JSX.IntrinsicElements>(tag: T, slot: stri
 export const html = defineAdapter({
   name: "html",
   components: {
+    RepeatingGroup: HtmlRepeatingGroup,
     Form,
     Field,
     Label,
