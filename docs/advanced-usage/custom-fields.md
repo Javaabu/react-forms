@@ -3,14 +3,14 @@ title: Custom fields
 sidebar_position: 1.8
 ---
 
-A field from another package (a block editor, a media picker, a menu builder) or from your app can plug into a `Form` the way the built-in fields do: label, help and errors in the adapter's field wrapper, the bound model and old input, Inertia `useForm()` data, `resetOnSuccess`, `ConditionalWrapper`, and errors that clear when the field is edited. The built-in fields use these hooks, all exported from `@javaabu/forms`:
+A field from another package (a block editor, a media picker, a menu builder) or from your app can plug into a `Form` the way the built-in fields do: label, help and errors in the adapter's field wrapper, the bound model and old input, Inertia `resetOnSuccess`, `ConditionalWrapper`, and errors that clear when the field is edited. The built-in fields use these hooks, all exported from `@javaabu/forms`:
 
 | Hook | Gives the field |
 | --- | --- |
 | `splitFieldProps(props)` | `{ field, rest }`: the [shared field props](../basic-usage/inputs-and-textarea) (`name`, `label`, `model`, `default`, `required`, `help`, …) apart from your control's own props. |
 | `useField(field)` | The id, label, errors, `invalid`, `disabled`, `describedBy`, the ARIA props of the control (`control`) and `wrap()`, which puts the control in the adapter's field with its label, help and errors. |
 | `useFieldValue(name, model, default)` | The starting value: old input, then the bound model, then `default`. |
-| `useFieldState(name, initial, options?)` | `[value, setValue]`. Reads and writes Inertia `useForm()` data when the form has it, returns to `initial` on `resetOnSuccess`, and clears the field's errors when set. |
+| `useFieldState(name, initial, options?)` | `[value, setValue]`. Returns to `initial` on `resetOnSuccess`, and clears the field's errors when set. |
 | `usePublishField(entry)` | Publishes the value, so `ConditionalWrapper`, `useWatchField` and error summary labels see the field. |
 
 # Example
@@ -79,24 +79,12 @@ export function ColourField(props: ColourFieldProps): React.JSX.Element {
 </Form>
 ```
 
-With Inertia's `useForm()`, the field reads and writes `form.data.colour` with no `value` or `onChange`:
-
-```tsx
-const form = useForm({ colour: article.colour })
-
-<Form form={form} action={update()}>
-  <ColourField name="colour" colours={["ރަތް", "ނޫ"]} />
-</Form>
-```
-
 # Checklist
 
-- **Submit natively.** A plain `Form`, `fetchRouter` and the Inertia router read the form's inputs. If the control isn't a native input, render a hidden input with `name` and the value (a structured value as JSON). With `useForm()`, the data comes from `form.data` instead.
+- **Submit natively.** A plain `Form`, `fetchRouter` and the Inertia router read the form's inputs. If the control isn't a native input, render a hidden input with `name` and the value (a structured value as JSON).
 - **Label the control.** Put `f.control` on a native control (`id`, `name`, `required`, `disabled`, `aria-invalid`, `aria-describedby`). On anything else, set `id`, `aria-labelledby={`${f.baseId}-label`}`, `aria-describedby={f.describedBy}` and `aria-invalid` yourself. The id is what `ConditionalWrapper enableElem="#colour"` and the error summary's links find.
-- **Controlled use.** Pass the user's `value` as `useFieldState(name, initial, { controlled: value })`. It wins over the store and the field's own state.
-- **Values that differ from the store's.** `toStore` and `fromStore` convert between the field's value and what `useForm()` data holds (for example a parsed document and its JSON string).
+- **Controlled use.** Pass the user's `value` as `useFieldState(name, initial, { controlled: value })`. It takes precedence over the field's own state.
 - **Starting value that arrives later.** Pass `key` (for example the model's id) to start again from the new `initial` when it changes. By default the field restarts when `initial` changes.
-- **Managing the store yourself.** `store: false` keeps `useFieldState` away from `useForm()` data.
 - **Errors on parts of the value.** `useField` shows the errors for `name`. For errors on nested keys (`body.content.2.attrs.url`), read `useFormState()?.errors` and show them where they belong.
 - **Typing.** Give exported components an explicit return type (`React.JSX.Element`), so declarations build anywhere (see [#20](https://github.com/Javaabu/react-forms/issues/20)).
 

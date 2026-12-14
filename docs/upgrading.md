@@ -51,7 +51,7 @@ The editor and maps themselves come from `onuEditor` and `onuMaps` (step 2).
 # 5. Forms
 
 - **`summary` defaults to `false`**, as in Blade. Add `summary` to forms that should list every error at the top.
-- **`form` is Inertia's `useForm()`.** 0.x passed `form` (react-hook-form) through to Onu's form. With react-hook-form, submit with `onSubmit` instead.
+- **Remove the `form={useForm(...)}` prop.** Set `router={inertia}` on FormsProvider, supply initial values with `model` or field defaults, and read submission state with `useFormStatus()`. Adapter Form slots now render a display wrapper inside the form element. Custom fields that used the `store`, `fromStore` or `toStore` options on `useFieldState` should submit their value through a named control.
 - `useOnuForm()` → `useFormStatus()` (processing, status, progress, errors) or `useFormState()` (also `setErrors`).
 - Errors from Inertia page props are automatic with `router={inertia}` (see [Inertia](./advanced-usage/inertia)).
 - `action` also takes Wayfinder routes.

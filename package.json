@@ -106,7 +106,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:browser-build && pnpm examples:build"
   },
   "peerDependencies": {
-    "@inertiajs/react": "^2.0.0 || ^3.0.0",
+    "@inertiajs/react": "^2.1.0 || ^3.0.0",
     "@javaabu/onu": "^0.3.0",
     "@testing-library/react": "^16.0.0",
     "react": "^18.3.0 || ^19.0.0",

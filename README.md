@@ -33,7 +33,7 @@ import { update } from "@/actions/App/Http/Controllers/ArticlesController"
 - **The Blade API.** The same component names, camelCase attributes, generated ids and translated labels.
 - **Laravel built in.** Model binding, old input, method spoofing, CSRF, relations, `sync_` fields, and validation errors under the right field, including error bags and `items.0.name` keys.
 - **Any UI.** Adapters for Onu, shadcn/ui and plain HTML, a typed adapter contract with a conformance test kit, and per-component overrides.
-- **Inertia and Wayfinder.** Forms submit as Inertia visits, or through `useForm()`, without glue code, and take Wayfinder routes as `action`. They also submit natively or with fetch.
+- **Inertia and Wayfinder.** Forms submit through Inertia’s `<Form>` without glue code, and take Wayfinder routes as `action`. They also submit natively or with fetch.
 - **Dhivehi and RTL.** English and Dhivehi strings with [@javaabu/i18n](https://github.com/Javaabu/i18n), RTL layouts and Thaana typing.
 
 ## Installation

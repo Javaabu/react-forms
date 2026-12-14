@@ -9,8 +9,7 @@ Laravel's validation errors appear under their fields without any code. A field 
 
 | Source | How |
 | --- | --- |
-| Inertia page props | Automatic with the [Inertia router](../advanced-usage/inertia): `usePage().props.errors`, and the form's `errorBag` |
-| Inertia `useForm()` | `<Form form={form}>` shows `form.errors` |
+| Inertia | The [Inertia router](../advanced-usage/inertia) exposes the form’s slot errors and page errors. Use `errorBag` to select a named bag. |
 | A JSON 422 response | `onSubmit` throws (or rejects with) the response, the axios error or the body; or the `fetchRouter` gets one |
 | Your own code | `<Form errors={{ email: "Taken." }}>`, `useFormState().setErrors(errors)`, or `throw new ValidationError(errors)` in `onSubmit` |
 | Server-rendered pages | `<FormsProvider errors={…}>` for every form |

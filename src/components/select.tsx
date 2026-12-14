@@ -146,8 +146,6 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
   const [selected, setInner] = useFieldState<string[]>(field.name, initial, {
     key: initialKey,
     controlled: valueProp === undefined ? undefined : toSelectedValues(valueProp),
-    toStore: (values) => (multiple ? values : (values[0] ?? "")),
-    fromStore: (raw) => toSelectedValues(raw, idField),
   })
 
   const setSelected = (next: string[]) => {

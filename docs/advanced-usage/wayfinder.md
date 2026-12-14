@@ -42,13 +42,7 @@ Wayfinder's form variant (`--with-form`) puts the spoofed method in the query st
 
 # With Inertia
 
-Route objects work the same with the [Inertia router](./inertia) and with `useForm()`:
-
-```tsx
-const form = useForm({ name: "" })
-
-<Form form={form} action={store()}>…</Form>
-```
+Route objects work with the [Inertia router](./inertia).
 
 # What `action` accepts
 

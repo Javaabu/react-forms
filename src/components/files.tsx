@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useBindTarget } from "../core/binding"
 import { readValidationErrors } from "../core/errors"
-import { useFormState, useFormValues } from "../core/form-context"
+import { useFormState } from "../core/form-context"
 import { useCsrfToken, useFormsConfig, useFormsServices, useUi } from "../core/provider"
 import { usePublishField } from "../core/registry"
 import { useFormsTranslation } from "../core/strings"
@@ -166,7 +166,6 @@ function FileComponent(props: FileProps) {
   const f = useField({ ...field, help })
   const existing = useExistingFile({ ...field, collection, conversion, ignoreAccessor })
   const { anchor, busy, upload: uploadFile, remove: removeFile } = useFormUpload(field.name, onUploaded)
-  const store = useFormValues()
   // A reset remounts the input, which clears the picked file.
   const resetVersion = useResetVersion(field.name)
   const [picked, setPicked] = useSyncedState(false, resetVersion)
@@ -204,9 +203,6 @@ function FileComponent(props: FileProps) {
             onChange?.(files)
             if (upload) {
               if (files[0]) void uploadFile(files[0])
-            } else if (store) {
-              // `useForm` submits only its data, so the picked file(s) go there.
-              store.set(field.name, multiple ? files : (files[0] ?? null))
             }
           }}
         />
@@ -310,7 +306,6 @@ function ImageComponent(props: ImageProps) {
   const f = useField({ ...field, help })
   const existing = useExistingFile({ ...field, collection, conversion, ignoreAccessor })
   const { anchor, busy, upload: uploadFile, remove: removeFile } = useFormUpload(field.name, onUploaded)
-  const store = useFormValues()
   const resetVersion = useResetVersion(field.name)
   const [value, setValue] = useSyncedState<File | string | null>(
     existing?.url ?? null,
@@ -351,8 +346,6 @@ function ImageComponent(props: ImageProps) {
           onChange?.(file)
           if (!upload) {
             setValue(file)
-            // `useForm` submits only its data, so the picked image goes there.
-            store?.set(field.name, file)
             return
           }
           if (file) {

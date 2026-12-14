@@ -164,7 +164,7 @@ createInertiaApp({
 })
 ```
 
-Errors come from the page props by themselves. See [Inertia](./advanced-usage/inertia) for `useForm()`, error bags and visit options.
+Errors come from the page props by themselves. See [Inertia](./advanced-usage/inertia) for form context, error bags and visit options.
 
 ## Sharing settings, permissions and old input
 

@@ -72,8 +72,8 @@ function compose<E extends React.SyntheticEvent>(first?: (e: E) => void, second?
 /* Form scaffolding                                                           */
 /* -------------------------------------------------------------------------- */
 
-function Form({ processing: _processing, ...props }: FormSlotProps) {
-  return <form data-slot="form" {...props} />
+function Form({ processing: _processing, errors: _errors, disabled: _disabled, ...props }: FormSlotProps) {
+  return <div data-slot="form" {...props} />
 }
 
 function Field({

@@ -11,8 +11,8 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/form
 - Let names do the work. Don't pass `id` or `label` unless they differ from what the name gives (`address[city]` → id `address-city`, label "Address City", translated with `__()`).
 - Bind data with `<Form model={user}>` (or `<Model>`), not `value`. Values come from old input, then the model, then `default`. Pass `value` only for a controlled field, with its change handler.
 - Use bracket names for nested and array fields, as in Blade: `address[city]`, `items[0][name]`, `channels[]` for checkbox groups, `tags[]` (or `multiple`) for multi-selects.
-- Don't render validation errors yourself. Fields show their own errors, from Inertia page props, `useForm()`, a 422 response, `Form errors` or `FormsProvider errors`. Use `errorBag` for named bags and `<Errors name>` or `<ErrorSummary>` only for extra placements.
-- With Inertia, set `router={inertia}` (from `@javaabu/forms/inertia`) on the root `FormsProvider`, then use plain forms: `<Form model={user} action={update}>`. Or pass `useForm()` to `<Form form={form}>`. Don't wire `onSubmit`, `errors` or `processing` by hand for Inertia.
+- Don't render validation errors yourself. Fields show their own errors, from Inertia form state, page props, a 422 response, `Form errors` or `FormsProvider errors`. Use `errorBag` for named bags and `<Errors name>` or `<ErrorSummary>` only for extra placements.
+- With Inertia, set `router={inertia}` (from `@javaabu/forms/inertia`) on the root `FormsProvider`, then use plain forms: `<Form model={user} action={update}>`. Don't wire `onSubmit`, `errors` or `processing` by hand for Inertia.
 - Use Wayfinder routes as `action`: `action={store()}`, or the route function itself, `action={update}`, which is called with the form's `model`. The method comes from the route; `PUT`/`PATCH`/`DELETE` are spoofed with `_method`.
 - File inputs need `<Form files>`. Don't nest forms.
 - Without a bundler, load `dist/forms.iife.js` (`window.JavaabuForms`, React bundled in) and build elements with `h(Component, props, ...children)` and `mount("#app", node, providerProps)`. Don't load it in an app that bundles `@javaabu/forms` or React: there would be two Reacts.
@@ -45,8 +45,8 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/form
 - [Translations](docs/basic-usage/translations.md): @javaabu/i18n, overriding lines, generated labels, every key
 - [UI adapters](docs/advanced-usage/adapters.md): choosing, replacing components, writing and testing an adapter, every slot
 - [shadcn/ui](docs/advanced-usage/shadcn.md): createShadcnAdapter and the components it needs
-- [Custom fields](docs/advanced-usage/custom-fields.md): field components of your own that plug into Form (useForm() data, reset, ConditionalWrapper, errors)
-- [Inertia](docs/advanced-usage/inertia.md): the Inertia router, useForm(), links, fetchRouter, custom routers
+- [Custom fields](docs/advanced-usage/custom-fields.md): field components of your own that plug into Form (reset, ConditionalWrapper, errors)
+- [Inertia](docs/advanced-usage/inertia.md): the Inertia router, form context, links, fetchRouter, custom routers
 - [Laravel Wayfinder](docs/advanced-usage/wayfinder.md): routes as Form action
 - [Dhivehi and RTL](docs/advanced-usage/dhivehi-and-rtl.md): direction, Thaana typing, fonts, lines to review
 - [API reference](docs/api-reference.md): entry points, components, hooks, helpers, types

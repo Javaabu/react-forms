@@ -1,4 +1,4 @@
-import { createInertiaApp, usePage } from "@inertiajs/react"
+import { createInertiaApp, useFormContext, usePage } from "@inertiajs/react"
 import { createRoot } from "react-dom/client"
 
 import * as Forms from "../../src"
@@ -12,6 +12,11 @@ const ui = Forms.mergeAdapters(html, inertiaLinks)
 
 // Wayfinder would generate this: `update(user)` → { url, method }.
 const update = (args: { id: number }) => ({ url: `/demo/users/${args.id}`, method: "put" as const })
+
+function SavedStatus() {
+  const form = useFormContext()
+  return <output aria-live="polite">{form?.recentlySuccessful ? "Saved" : ""}</output>
+}
 
 function Edit() {
   const { user, flash } = usePage<{ user: typeof initialUser; flash: string | null }>().props
@@ -31,6 +36,7 @@ function Edit() {
         <Forms.Checkbox name="channels[]" value="email" label="Email" />
         <Forms.Checkbox name="channels[]" value="sms" label="SMS" />
         <Forms.Submit>ސޭވްކުރޭ</Forms.Submit>
+        <SavedStatus />
       </Forms.Form>
     </main>
   )

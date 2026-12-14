@@ -1,4 +1,3 @@
-import * as React from "react"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 // Only the package root, as another package (block-editor, mediapicker, …) would import it.
@@ -13,7 +12,6 @@ import {
   usePublishField,
   type FieldProps,
   type FormsRouter,
-  type InertiaFormLike,
   type SubmitCallbacks,
 } from "../index"
 
@@ -128,40 +126,5 @@ describe("custom fields built with the exported hooks", () => {
       callbacks!.onFinish()
     })
     expect(submitted(container).get("colour")).toBe("ރަތް")
-  })
-
-  it("reads and writes Inertia's useForm() data", async () => {
-    const latest: { data: Record<string, unknown> } = { data: {} }
-    function Page() {
-      const [data, setData] = React.useState<Record<string, unknown>>({ colour: "ނޫ" })
-      React.useEffect(() => {
-        latest.data = data
-      })
-      const form: InertiaFormLike = {
-        data,
-        errors: {},
-        processing: false,
-        progress: null,
-        // Inertia's setData(key, value) and setData(data => …); the field uses the second.
-        setData: ((keyOrFn: unknown, value?: unknown) =>
-          typeof keyOrFn === "function"
-            ? setData(keyOrFn as (d: Record<string, unknown>) => Record<string, unknown>)
-            : setData((d) => ({ ...d, [keyOrFn as string]: value }))) as never,
-        submit: vi.fn() as never,
-        clearErrors: () => {},
-        transform: (() => {}) as never,
-        reset: vi.fn(),
-      }
-      return (
-        <Form form={form} action={{ url: "/colours", method: "post" }}>
-          <ColourField name="colour" />
-        </Form>
-      )
-    }
-    render(<Page />)
-    expect(screen.getByText("ނޫ")).toHaveAttribute("aria-pressed", "true")
-    fireEvent.click(screen.getByText("ރަތް"))
-    await waitFor(() => expect(latest.data.colour).toBe("ރަތް"))
-    expect(screen.getByText("ރަތް")).toHaveAttribute("aria-pressed", "true")
   })
 })

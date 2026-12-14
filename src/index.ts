@@ -77,7 +77,6 @@ export {
 } from "./components/form"
 export type {
   FormProps,
-  InertiaFormLike,
   FormSubmitHandler,
   ErrorSummaryProps,
   FormGroupProps,

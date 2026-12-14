@@ -47,7 +47,7 @@ Every module is marked `"use client"`. Builds: ESM (`.js`), CommonJS (`.cjs`) an
 | `useBoundModel()`, `useOldInput()`, `useFieldValue(name, model, default)` | Binding |
 | `useWatchField(selector)` | Another field's value and checked state, by `#id` or name |
 | `splitFieldProps(props)` | `{ field, rest }`: the shared `FieldProps` apart from your control's props. For [custom fields](./advanced-usage/custom-fields) |
-| `useFieldState(name, initial, options?)` | `[value, setValue]`: reads and writes Inertia `useForm()` data, resets with the form, clears the field's errors on change. For custom fields |
+| `useFieldState(name, initial, options?)` | `[value, setValue]`: reads and writes Inertia resets with the form, clears the field's errors on change. For custom fields |
 | `usePublishField(entry)` | Publishes a field's value so `ConditionalWrapper` and `useWatchField` see it. For custom fields |
 | `useTableSelection()` | The surrounding `Table`'s `model`, `selected` and `rows` ids and `setSelected()`, or `null`. For content in `bulkForm` |
 | `useSetting(key)`, `useCsrfToken()` | `get_setting()`, the CSRF token |

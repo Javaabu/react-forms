@@ -105,7 +105,9 @@ export interface ControlProps {
 /* Form scaffolding                                                           */
 /* -------------------------------------------------------------------------- */
 
-export interface FormSlotProps extends React.ComponentProps<"form"> {
+export interface FormSlotProps extends React.ComponentProps<"div"> {
+  errors?: Record<string, string | string[] | undefined>
+  disabled?: boolean
   /** `true` while the form submits. */
   processing?: boolean
 }

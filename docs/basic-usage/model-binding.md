@@ -33,7 +33,6 @@ Bracket names read nested values: `name="address[city]"` reads `address.city` an
 
 Each field keeps its own value, starting from the precedence above, and renders real inputs, so the form submits natively like a Blade form. When the model, old input or `default` changes (for example, data that loads after the first render), the field starts again from the new value. Pass `value` and `onChange` (or `onValueChange` / `onCheckedChange`) to control a field yourself.
 
-With Inertia's `useForm()`, pass it to the form (`<Form form={form}>`) and the fields read and write `form.data` instead. See [Inertia](../advanced-usage/inertia).
 
 ## Checkboxes, radios and selects
 

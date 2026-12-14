@@ -1,11 +1,46 @@
 "use client"
 
 import * as React from "react"
-import { Link as InertiaLink, router as inertiaRouter, usePage } from "@inertiajs/react"
+import { Link as InertiaLink, Form as InertiaForm, usePage } from "@inertiajs/react"
 
 import { defineAdapter, type LinkSlotProps } from "../core/adapter"
-import type { FormErrors } from "../core/errors"
-import { withFormData, type FormsRouter } from "../core/router"
+import type { FormsRouter } from "../core/router"
+
+type InertiaProps = React.ComponentProps<typeof import("@inertiajs/react").Form>
+type InertiaOptions = Pick<
+  InertiaProps,
+  Extract<
+    keyof InertiaProps,
+    | "onStart"
+    | "onFinish"
+    | "onCancel"
+    | "onBefore"
+    | "onFlash"
+    | "onCancelToken"
+    | "onHttpException"
+    | "onNetworkError"
+    | "onSubmitComplete"
+    | "resetOnError"
+    | "setDefaultsOnSuccess"
+    | "validateFiles"
+    | "withAllErrors"
+    | "showProgress"
+    | "headers"
+    | "transform"
+    | "validationTimeout"
+    | "optimistic"
+    | "invalidateCacheTags"
+    | "cancelOnUnmount"
+    | "queryStringArrayFormat"
+    | "component"
+    | "instant"
+  >
+>
+declare module "../components/form" {
+  interface RouterFormOptions extends InertiaOptions {
+    only?: string[]
+  }
+}
 
 /**
  * Submits forms as Inertia visits, and reads validation errors (every error bag)
@@ -22,33 +57,7 @@ import { withFormData, type FormsRouter } from "../core/router"
  */
 export const inertia: FormsRouter = {
   name: "inertia",
-  submit({ url, method, data, errorBag, options }, callbacks) {
-    const visit = {
-      preserveState: "errors" as const,
-      ...options,
-      errorBag: errorBag ?? null,
-      onStart: () => callbacks.onStart(),
-      onProgress: (progress?: { percentage?: number }) => {
-        if (progress?.percentage !== undefined) callbacks.onProgress(progress.percentage)
-      },
-      onSuccess: (page: unknown) => callbacks.onSuccess(page),
-      onError: (errors: FormErrors) => callbacks.onError(errors),
-      onHttpException: (response: unknown) => {
-        callbacks.onFailure(response)
-      },
-      onNetworkError: (error: Error) => {
-        callbacks.onFailure(error)
-      },
-      onFinish: () => callbacks.onFinish(),
-    }
-    if (method === "get") {
-      // Keep `name[]` keys as they are: build the query from the form, as a native GET would.
-      inertiaRouter.visit(withFormData(url, data), { ...visit, method: "get" } as never)
-    } else {
-      // `data` already has `_method` for PUT / PATCH / DELETE, which Laravel needs for multipart bodies.
-      inertiaRouter.visit(url, { ...visit, method: "post", data } as never)
-    }
-  },
+  Form: InertiaForm as FormsRouter["Form"],
   usePageErrors: () => (usePage().props as { errors?: unknown }).errors,
   useOldInput: () => (usePage().props as { old?: Record<string, unknown> | null }).old ?? undefined,
   useUrl: () => usePage().url,

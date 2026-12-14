@@ -8,8 +8,6 @@ import {
   AuthShell as Layout,
   type CardProps,
   FieldErrors,
-  Form,
-  type FormValues,
   useFieldErrors,
   useFormDisabled,
   type FormErrors,
@@ -17,7 +15,9 @@ import {
   SubmitButton,
 } from "@javaabu/onu"
 
-import { readValidationErrors } from "../../core/errors"
+import { Form, type FormProps } from "../../components/form"
+import type { FormValues } from "../../core/router"
+import { OnuForm } from "./form-scope"
 import * as React from "react"
 
 /**
@@ -51,7 +51,7 @@ export interface AuthFormProps<V> extends Omit<
   /** Extra fields rendered before the submit button. */
   extraFields?: React.ReactNode
   /** Native form props (`action`, `method`, …) for non-JS submission. */
-  formProps?: Omit<React.ComponentProps<"form">, "onSubmit" | "onError" | "children">
+  formProps?: Omit<FormProps, "onSubmit" | "onError" | "children">
   /** The `Card` slots, plus the form's own parts. `sso` is on `SignInForm` only. */
   classNames?: CardProps["classNames"] & {
     root?: string
@@ -158,7 +158,6 @@ export function AuthShell<V>({
   submit: React.ReactNode
   after?: React.ReactNode
 }) {
-  const [serverErrors, setServerErrors] = React.useState<FormErrors>({})
   return (
     <Layout
       title={title}
@@ -170,21 +169,15 @@ export function AuthShell<V>({
       {...props}
     >
       <Form
-        errors={{ ...errors, ...serverErrors }}
+        errors={errors}
+        components={{ Form: OnuForm }}
         processing={processing}
         onSubmit={
           onSubmit
             ? async (values: FormValues) => {
-                setServerErrors({})
-                try {
-                  const result = await onSubmit({ ...values, ...toValues(values) })
-                  if (result instanceof Response && !result.ok) throw result
-                  return result
-                } catch (error) {
-                  const payload = await readValidationErrors(error)
-                  if (payload) setServerErrors(payload.errors)
-                  throw error
-                }
+                const result = await onSubmit({ ...values, ...toValues(values) })
+                if (result instanceof Response && !result.ok) throw result
+                return result
               }
             : undefined
         }

@@ -41,7 +41,7 @@ sidebar_position: 1.6
 | `FormattedValue` | `formatted-value` | ✅ | New in v2. |
 | `Table`, `TableRow`, `TableCell`, `TableHeading`, `TableEmptyRow` | `table`, `table.row`, `table.cell`, `table.heading`, `table.empty-row` | ✅ | `Table`'s named slots (`bulkForm`, `headers`, `beforeTable`, …) are props. |
 | `useTableSelection()` | — | ⚛️ | The table's selection for content inside it (`bulkForm`): selected and page row ids (a row that leaves the page leaves the selection), `setSelected()` ([#22](https://github.com/Javaabu/react-forms/issues/22)). Blade's bulk actions read the checkboxes with js-utilities. |
-| `splitFieldProps`, `useField`, `useFieldValue`, `useFieldState`, `usePublishField` | — | ⚛️ | Hooks for [custom fields](./advanced-usage/custom-fields) that behave like the built-in ones: `useForm()` data, reset, `ConditionalWrapper`, errors ([#23](https://github.com/Javaabu/react-forms/issues/23)). Blade has no counterpart: a Blade field is markup that submits natively. |
+| `splitFieldProps`, `useField`, `useFieldValue`, `useFieldState`, `usePublishField` | — | ⚛️ | Hooks for [custom fields](./advanced-usage/custom-fields) that behave like the built-in ones: reset, `ConditionalWrapper`, errors ([#23](https://github.com/Javaabu/react-forms/issues/23)). Blade has no counterpart: a Blade field is markup that submits natively. |
 | `BulkActions`, `Filter`, `FilterSubmit`, `PerPage`, `SearchForm`, `NoItems` | `bulk-actions`, `filter`, `filter-submit`, `per-page`, `search-form`, `no-items` | ✅ | |
 | `Pagination` | `pagination` | ✅ | New in v2. Takes a paginator's JSON in React. |
 | `Icon` | `icon` | ✅ | `name`, `className`. The same 30 bundled Lucide names; any other name is icon font classes (`<i class>`) in both. React also has `chevrons-up-down` and the aliases `close` (`x`) and `error` (`circle-alert`). The Onu adapter draws them with Onu's `Icon`. See [Icons](./basic-usage/icons). |
@@ -65,7 +65,7 @@ Only what differs; everything else in a component's props is in both.
 
 | Component | React only ⚛️ | Blade only 🅱️ | Why |
 | --- | --- | --- | --- |
-| `Form` | `form` (Inertia `useForm`), `onSubmit`, `onSuccess`, `onError`, `onProgress`, `visitOptions`, `preserveScroll`, `preserveState`, `resetOnSuccess`, `processing`, `disableWhileProcessing`, `errors`, `old`, `csrf`, `components` | — | Client-side submission. Blade forms submit natively; `@csrf` is automatic in both. |
+| `Form` | `onSubmit`, `onSuccess`, `onError`, `onProgress`, `visitOptions`, `preserveScroll`, `preserveState`, `resetOnSuccess`, `processing`, `disableWhileProcessing`, `errors`, `old`, `csrf`, `components` | — | Client-side submission. Blade forms submit natively; `@csrf` is automatic in both. |
 | Value fields | `value` + `onChange` / `onValueChange` / `onCheckedChange`, `checked` | — | Controlled React props. |
 | `Text` etc. | `thaanaToggle` | — | A Thaana / Latin switch on the input. |
 | `Number`, `Latitude`, `Longitude` | `decimals`, `min`, `max`, `step` as props | (attribute bag) | Same names in both. |
@@ -114,14 +114,11 @@ Blade forms submit natively, so these have no Blade counterpart.
 
 | Behaviour | React |
 | --- | --- |
-| `useForm()` data | Every field writes to `form.data`, since `useForm` submits nothing else: value fields as they change, `File` the picked `File` (`File[]` with `multiple`, `null` when cleared), `Image` the picked image, `Hidden` its value (so a multi-select's `sync_<name>` too), and `MapInput` its latitude, longitude, radius and boundary. Controlled fields write their `value`. `FileUpload` / `ImageUpload` post on their own and stay out of the data. |
-| `useForm()` precedence | Data already in `form.data` wins over old input, the model and `default`, for value fields, checkboxes and radios alike. |
-| Controlled `Url` | The `https://` added on blur fires `onChange` as a native input event, so a controlled `value` and `useForm()` data follow. |
-| `Number` `decimals` | The value is rounded as it is typed, for `onValueChange` and `useForm()` data, and the input shows (and submits) the rounded value once it loses focus. Blade leaves rounding to js-utilities. |
+| Controlled `Url` | The `https://` added on blur fires `onChange` as a native input event, so a controlled `value` updates follow. |
+| `Number` `decimals` | The value is rounded as it is typed, for `onValueChange` and and the input shows (and submits) the rounded value once it loses focus. Blade leaves rounding to js-utilities. |
 | `Submit` spinner | Stops when the page is shown again from the back-forward cache (`pageshow`) and when a handler prevented the submit, so the button doesn't stay busy. |
 | `MapInput` updates | Follows a model that loads later and changed `lat` / `lng` / `radius` / `polygon` props, and returns to its starting values on a form reset. |
 | Listing URL | Sortable headings, `Filter`, `PerPage`, `SearchForm`, `BulkActions` (`redirect`) and `Pagination` read the query from the router (Inertia's `usePage().url`) or `FormsProvider url`, so server rendering (Inertia SSR) matches the first client render. Without either, they read the browser's URL after hydration. |
-| `useForm()` transform | `Form` calls `form.transform()` only to add `_method` to a multipart `PUT` / `PATCH` / `DELETE` (`files`), so the page's own transform stays on every other form. |
 
 # Strings
 
@@ -140,3 +137,5 @@ Laravel upload validation populates the surrounding form’s field errors. Insid
 ## Laravel-backed Onu components
 
 [ApiSelect](./advanced-usage/api-select.md) and [SignInForm, RegisterForm, ForgotPasswordForm and ResetPasswordForm](./advanced-usage/auth-forms.md) are exported by `@javaabu/forms/onu`. The root exports [useListingState, listingStateToSearchParams, parseListingSearchParams and paginatorProps](./advanced-usage/listing-url.md).
+
+With the Inertia router, Inertia’s Form reads named controls and provides submission state, including for the Onu auth forms. Native and fetch submissions use a native form element.

@@ -2,11 +2,11 @@
 
 import * as React from "react"
 import { getBoundValue, useBindTarget, useOldInput, type ModelProp } from "../core/binding"
-import { useFormState, useFormValues } from "../core/form-context"
+import { useFormState } from "../core/form-context"
 import { useUi } from "../core/provider"
 import { usePublishField } from "../core/registry"
 import { isEmpty, isNil, looseIncludes, toFormString, wrap } from "../support/data"
-import { before, nameToId } from "../support/str"
+import { nameToId } from "../support/str"
 import { splitFieldProps, useField, useFieldState, useLabelWithMarker, type FieldProps } from "./field"
 
 /**
@@ -58,63 +58,6 @@ export interface CheckboxProps extends Omit<FieldProps, "default"> {
   className?: string
 }
 
-/**
- * Checkboxes and radios in an Inertia `useForm` store: a group (`channels[]`) holds an
- * array of the checked values, radios the selected value, a single checkbox its value or `false`.
- */
-function useChoiceStore(name: string, value: string, kind: "checkbox" | "radio", initial: boolean) {
-  const store = useFormValues()
-  const group = kind === "checkbox" && name.endsWith("[]")
-  const key = group ? before(name, "[]") : name
-
-  // Data the store held before any box of the group seeded it wins over `default` and the model, as
-  // with value fields. Read on the first render, before the boxes' seeding effects run.
-  const [held] = React.useState(() => {
-    if (!store) return false
-    const current = store.get(key)
-    return group ? current !== undefined && current !== null : current !== undefined
-  })
-
-  // Seed the store once. Functional updates, so boxes of one group don't overwrite each other.
-  const seeded = React.useRef(false)
-  React.useEffect(() => {
-    if (!store || seeded.current) return
-    seeded.current = true
-    if (held) return
-    store.update(key, (current) => {
-      if (group) {
-        if (current === undefined || current === null) return initial ? [value] : []
-        const list = wrap(current as unknown).map(toFormString)
-        return initial && !list.includes(value) ? [...list, value] : current
-      }
-      if (kind === "radio") return initial ? value : (current ?? "")
-      return current === undefined ? (initial ? value : false) : current
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store, key])
-
-  if (!store) return null
-  const raw = store.get(key)
-  const checked = group
-    ? looseIncludes(wrap(raw as unknown), value)
-    : kind === "radio"
-      ? toFormString(raw) === value
-      : !isEmpty(raw)
-  const set = (on: boolean) => {
-    if (group) {
-      store.update(key, (current) => {
-        const list = wrap(current as unknown)
-          .map(toFormString)
-          .filter((v) => v !== value)
-        return on ? [...list, value] : list
-      })
-    } else if (kind === "radio") {
-      if (on) store.set(key, value)
-    } else store.set(key, on ? value : false)
-  }
-  return { checked, set }
-}
-
 /** `<x-forms::checkbox>`: a checkbox with model binding (booleans or arrays of values), old input and errors. */
 export function Checkbox(props: CheckboxProps) {
   const ui = useUi()
@@ -124,13 +67,7 @@ export function Checkbox(props: CheckboxProps) {
   const id = choiceId(field.name, value, field.id)
   const f = useField({ ...field, controlId: id, labelInControl: !field.inline })
   const initial = useInitialChecked(field.name, field.model, value, field.default)
-  const store = useChoiceStore(field.name, submitted, "checkbox", initial)
-  const [own, setOwn] = useFieldState(field.name, initial, { controlled: checked, key: String(initial), store: false })
-  const current = checked ?? store?.checked ?? own
-  const setCurrent = (on: boolean) => {
-    setOwn(on)
-    store?.set(on)
-  }
+  const [current, setCurrent] = useFieldState(field.name, initial, { controlled: checked, key: String(initial) })
 
   usePublishField({
     id,
@@ -220,13 +157,7 @@ export function Radio(props: RadioProps) {
   const id = choiceId(`${field.name}[]`, value, field.id)
   const f = useField({ ...field, controlId: id, labelInControl: !field.inline })
   const initial = useInitialChecked(field.name, field.model, value, field.default, true)
-  const store = useChoiceStore(field.name, submitted, "radio", initial)
-  const [own, setOwn] = useFieldState(field.name, initial, { controlled: checked, key: String(initial), store: false })
-  const current = checked ?? store?.checked ?? own
-  const setCurrent = (on: boolean) => {
-    setOwn(on)
-    store?.set(on)
-  }
+  const [current, setCurrent] = useFieldState(field.name, initial, { controlled: checked, key: String(initial) })
 
   // A radio only reports its own selection; the others of its group (same name, same form) unselect themselves.
   const selectInGroup = useRadioGroup(field.name, submitted, () => setCurrent(false))

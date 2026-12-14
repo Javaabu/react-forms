@@ -1021,8 +1021,14 @@ export function createShadcnAdapter(c: ShadcnComponents, options: ShadcnAdapterO
   }
 
   // Layout slots shadcn has no component for, in shadcn's tokens.
-  components.Form = function ShadcnForm({ processing: _processing, className, ...props }: FormSlotProps) {
-    return <form data-slot="form" className={cx("flex flex-col gap-6", className)} {...props} />
+  components.Form = function ShadcnForm({
+    processing: _processing,
+    errors: _errors,
+    disabled: _disabled,
+    className,
+    ...props
+  }: FormSlotProps) {
+    return <div data-slot="form" className={cx("flex flex-col gap-6", className)} {...props} />
   }
   components.DescriptionList = function ShadcnDescriptionList({
     layout,

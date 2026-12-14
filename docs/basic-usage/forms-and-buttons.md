@@ -40,9 +40,9 @@ In this order:
 
 | You pass | The form |
 | --- | --- |
-| `onSubmit` | Calls it with the values (with `form`, its data). Return a promise to show the processing state; throw a 422 to show its errors. |
-| `form={useForm(…)}` | Binds the fields to Inertia's `useForm()` data and submits with `form.submit()` ([Inertia](../advanced-usage/inertia)). |
-| `FormsProvider router` | Submits through the router: `inertia` from `@javaabu/forms/inertia`, or `fetchRouter` for JSON endpoints. |
+| `FormsProvider router={inertia}` | Inertia’s Form submits the named controls and owns the request lifecycle. |
+| `onSubmit` | Calls it with the submitted values. Return a promise to show the processing state; throw a 422 to show its errors. |
+| `FormsProvider router` | Submits through the configured router, such as `fetchRouter` for JSON endpoints. |
 | nothing | Submits natively, like a Blade form. |
 
 ```tsx
@@ -63,7 +63,7 @@ In this order:
 </Form>
 ```
 
-While a client-side submit runs (`form`, `onSubmit` or a router), the form is `aria-busy`, its fields are disabled (`disableWhileProcessing={false}` keeps them enabled) and `Submit` shows a spinner. A second submit is ignored. Errors show under their fields; see [Validation errors](./errors).
+While a client-side submit runs, the form’s fields are disabled (`disableWhileProcessing={false}` keeps them enabled) and `Submit` shows a spinner. A second submit is ignored. Errors show under their fields; see [Validation errors](./errors).
 
 ## Form props
 
@@ -83,7 +83,6 @@ While a client-side submit runs (`form`, `onSubmit` or a router), the form is `a
 | `disabled` | `boolean` | `false` | Disable every field. |
 | `disableWhileProcessing` | `boolean` | `true` | Disable the fields while submitting. |
 | `processing` | `boolean` | | Mark the form as processing yourself. |
-| `form` | Inertia `useForm()` result | | See [Inertia](../advanced-usage/inertia). |
 | `onSubmit` | `(values, event) => unknown` | | Submit with your own code. |
 | `onSuccess`, `onError`, `onProgress` | | | After a successful submit; after a failed one; upload progress (0–100). |
 | `visitOptions`, `preserveScroll`, `preserveState`, `resetOnSuccess` | | | Router options ([Inertia](../advanced-usage/inertia)). |

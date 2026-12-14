@@ -106,9 +106,21 @@ export interface SubmitCallbacks {
  * How forms submit and where page-level errors come from. `inertia` from
  * `@javaabu/forms/inertia` and `fetchRouter` implement it; so can your own.
  */
+export interface RouterFormState {
+  errors: FormErrors
+  processing: boolean
+  progress?: { percentage?: number } | null
+  wasSuccessful: boolean
+  recentlySuccessful: boolean
+  isDirty: boolean
+  clearErrors: (...fields: string[]) => void
+}
 export interface FormsRouter {
+  Form?: import("react").ComponentType<
+    Record<string, unknown> & { children: (slot: RouterFormState) => import("react").ReactNode }
+  >
   name: string
-  submit: (request: SubmitRequest, callbacks: SubmitCallbacks) => void
+  submit?: (request: SubmitRequest, callbacks: SubmitCallbacks) => void
   /** A hook: the current page's errors, every bag (Inertia's `usePage().props.errors`). */
   usePageErrors?: () => unknown
   /** A hook: the current page's old input. */

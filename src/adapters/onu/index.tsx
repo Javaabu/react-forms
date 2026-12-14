@@ -1,5 +1,6 @@
 "use client"
 
+import { OnuForm } from "./form-scope"
 import * as React from "react"
 import {
   Accordion,
@@ -78,7 +79,6 @@ import {
   type FieldErrorsSlotProps,
   type FieldSlotProps,
   type FileSlotProps,
-  type FormSlotProps,
   type HelpTextSlotProps,
   type IconSlotProps,
   type ImageSlotProps,
@@ -127,27 +127,11 @@ const BUTTON_SIZES = { sm: "sm", md: "default", lg: "lg", icon: "icon" } as cons
 /* Form scaffolding                                                           */
 /* -------------------------------------------------------------------------- */
 
-function OnuForm({ processing: _processing, className, ...props }: FormSlotProps) {
-  return <form data-slot="form" className={["gap-6 grid", className].filter(Boolean).join(" ")} {...props} />
-}
-
-function OnuField({
-  id,
-  name,
-  label,
-  hideLabel,
-  inline,
-  help,
-  errors,
-  disabled,
-  classNames,
-  children,
-}: FieldSlotProps) {
+function OnuField({ id, label, hideLabel, inline, help, errors, disabled, classNames, children }: FieldSlotProps) {
   return (
     <FormField
       // The core already put the required marker in the label and computed ids.
       label={label}
-      name={name}
       id={id}
       help={help}
       error={errors}

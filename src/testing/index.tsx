@@ -64,7 +64,7 @@ function equal(actual: unknown, expected: unknown, message: string) {
 
 function formData(container: HTMLElement) {
   const form = container.querySelector("form")
-  check(form, "the Form slot must render a <form>")
+  check(form && container.querySelectorAll("form").length === 1, "the core and adapter must render exactly one form")
   return new FormData(form)
 }
 
@@ -93,7 +93,10 @@ export function adapterConformance(
       run: () => {
         const { container } = mount(<Form method="PATCH" action="/users/1" files />)
         const form = container.querySelector("form")
-        check(form, "the Form slot must render a <form>")
+        check(
+          form && container.querySelectorAll("form").length === 1,
+          "the core and adapter must render exactly one form",
+        )
         equal(form.getAttribute("method")?.toUpperCase(), "POST", "method")
         equal(form.getAttribute("action"), "/users/1", "action")
         equal(form.getAttribute("enctype"), "multipart/form-data", "enctype")

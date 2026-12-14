@@ -108,7 +108,7 @@ The source of the HTML adapter (`src/adapters/html/index.tsx`) is the reference:
 
 | Slot | Props type | Renders |
 | --- | --- | --- |
-| `Form` | `FormSlotProps` | The `<form>` (native props, plus `processing`) |
+| `Form` | `FormSlotProps` | A display wrapper inside the form, with `errors`, `processing`, `disabled` and a ref to its root |
 | `Field` | `FieldSlotProps` | Label, control, help text and errors |
 | `Label`, `RequiredMarker`, `HelpText`, `FieldErrors` | `…SlotProps` | The parts of a field (the HTML `Field` uses these slots) |
 | `ErrorSummary` | `ErrorSummarySlotProps` | The error list at the top of a form. Call `onSelect(name)` from each entry |

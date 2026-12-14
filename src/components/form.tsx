@@ -17,21 +17,14 @@ import {
   type FormErrors,
   type ValidationPayload,
 } from "../core/errors"
-import {
-  FormStateProvider,
-  FormValuesProvider,
-  storeFor,
-  useFieldErrors,
-  useFormState,
-  type FormState,
-  type FormStatus,
-} from "../core/form-context"
+import { FormStateProvider, useFieldErrors, useFormState, type FormState, type FormStatus } from "../core/form-context"
 import { FormsProvider, useCsrfToken, useFormsConfig, useUi } from "../core/provider"
 import { registry } from "../core/registry"
 import {
   formDataToObject,
   isSpoofed,
   resolveAction,
+  type RouterFormState,
   type FormAction,
   type FormValues,
   type HttpMethod,
@@ -40,28 +33,20 @@ import {
 import { useFormsTranslation } from "../core/strings"
 import { useField, type FieldProps } from "./field"
 
-/**
- * The parts of Inertia's `useForm()` result that `Form` uses. Pass the whole
- * result: `<Form form={useForm({ name: "" })}>`.
- */
-export interface InertiaFormLike {
-  data: unknown
-  setData: (...args: never[]) => void
-  errors: Record<string, string | undefined>
-  processing: boolean
-  progress?: { percentage?: number } | null
-  submit: (...args: never[]) => void
-  clearErrors: (...fields: string[]) => void
-  transform?: (callback: (data: never) => unknown) => void
-  reset?: (...fields: string[]) => void
-}
-
 export type FormSubmitHandler<T> = (values: T, event: React.FormEvent<HTMLFormElement>) => unknown
 
-export interface FormProps<T = FormValues> extends Omit<
-  React.ComponentProps<"form">,
-  "onSubmit" | "onError" | "onProgress" | "action" | "method"
-> {
+/** The optional Inertia entry point supplies the installed peer's component options. */
+export interface RouterFormOptions {
+  headers?: Record<string, string>
+  replace?: boolean
+}
+export interface FormProps<T = FormValues>
+  extends
+    RouterFormOptions,
+    Omit<
+      React.ComponentProps<"form">,
+      keyof RouterFormOptions | "onSubmit" | "onError" | "onProgress" | "action" | "method"
+    > {
   /**
    * Where the form submits: a URL, or a Laravel Wayfinder route (`store()`) or route
    * function (`update`, called with `model`). The route's method is used unless `method` is set.
@@ -77,10 +62,8 @@ export interface FormProps<T = FormValues> extends Omit<
   old?: Record<string, unknown> | null
   /** Add the `_token` field to non-GET forms. Default `true`. */
   csrf?: boolean
-  /** Inertia's `useForm()` result. Fields bind to its data; its errors, `processing` and `progress` are shown. */
-  form?: InertiaFormLike
   /**
-   * Submit with your own code. Gets the values (from `FormData`, or `useForm` data).
+   * Submit with your own code. Gets the values (from `FormData`).
    * Return a promise to show the processing state; throw a Laravel 422 body, an axios
    * error, a 422 `Response` or a `ValidationError` to show field errors.
    */
@@ -119,25 +102,100 @@ export interface FormProps<T = FormValues> extends Omit<
 
 const SAFE_METHODS = ["get", "head", "options"]
 
-function isInertiaForm(value: unknown): value is InertiaFormLike {
-  return !!value && typeof value === "object" && "setData" in value && "submit" in value && "processing" in value
-}
-
 /**
  * `<x-forms::form>`: a `<form>` with Laravel's method spoofing and CSRF token,
  * `files`, model binding and old input. It shows validation errors under their
- * fields and in a summary, and submits natively, through `onSubmit`, Inertia's
- * `useForm()`, or the `FormsProvider router` (Inertia visits, fetch).
+ * fields and in a summary, and submits natively, through `onSubmit`, or through the configured router.
  */
 export function Form<T = FormValues>(props: FormProps<T>) {
+  const [transportReset, setTransportReset] = React.useState({ version: 0, names: null as string[] | null })
+  const Owner = useFormsConfig().router?.Form
+  if (!Owner) return <FormBody {...props} />
   const {
+    action,
+    model,
+    method,
+    visitOptions,
+    preserveScroll,
+    preserveState,
+    only,
+    replace,
+    headers,
+    errorBag,
+    transform,
+    onSuccess,
+    onProgress,
+    onError,
+    resetOnSuccess,
+    disableWhileProcessing,
+    old: _old,
+    csrf: _csrf,
+    processing: _processing,
+    errors: _errors,
+    disabled: _disabled,
+    components: _components,
+    summary: _summary,
+    summaryTitle: _title,
+    focusOnError: _focus,
+    files,
+    ref: _ref,
+    onSubmit: _submit,
+    ...rest
+  } = props
+  const { headers: visitHeaders, transform: visitTransform, ...options } = visitOptions ?? {}
+  const route = resolveAction(action, model)
+  const verb = method?.toLowerCase() ?? route.method ?? "post"
+  return (
+    <Owner
+      {...rest}
+      encType={files ? "multipart/form-data" : rest.encType}
+      action={route.url}
+      method={isSpoofed(verb as HttpMethod) ? "post" : verb}
+      options={{
+        ...options,
+        preserveScroll: preserveScroll ?? visitOptions?.preserveScroll,
+        preserveState: preserveState ?? visitOptions?.preserveState ?? "errors",
+        only: only ?? visitOptions?.only,
+        replace: replace ?? visitOptions?.replace,
+      }}
+      headers={headers ?? visitHeaders}
+      errorBag={errorBag}
+      transform={transform ?? visitTransform}
+      onSuccess={async (page: unknown) => {
+        const result = await onSuccess?.(page)
+        if (resetOnSuccess)
+          setTransportReset((current) => ({
+            version: current.version + 1,
+            names: Array.isArray(resetOnSuccess) ? resetOnSuccess : null,
+          }))
+        return result
+      }}
+      onError={(errors: FormErrors) => onError?.(errors, { errors })}
+      onProgress={(event: { percentage?: number } | null) =>
+        event?.percentage !== undefined && onProgress?.(event.percentage)
+      }
+      resetOnSuccess={resetOnSuccess}
+      disableWhileProcessing={disableWhileProcessing ?? true}
+    >
+      {(slot: RouterFormState) => (
+        <FormBody {...props} action={route.url} method={verb} transport={slot} transportReset={transportReset} />
+      )}
+    </Owner>
+  )
+}
+
+function FormBody<T>(
+  props: FormProps<T> & { transport?: RouterFormState; transportReset?: { version: number; names: string[] | null } },
+) {
+  const {
+    transport: slot,
+    transportReset,
     action,
     method: methodProp,
     model,
     files,
     old,
     csrf = true,
-    form: inertiaForm,
     onSubmit,
     errors: errorsProp,
     errorBag,
@@ -167,7 +225,6 @@ export function Form<T = FormValues>(props: FormProps<T>) {
   const { t } = useFormsTranslation()
   const token = useCsrfToken()
   const router = config.router
-  const useForm = isInertiaForm(inertiaForm) ? inertiaForm : undefined
 
   const resolved = resolveAction(action, model)
   const method = ((methodProp?.toLowerCase() as HttpMethod | undefined) ?? resolved.method ?? "post") as HttpMethod
@@ -188,30 +245,29 @@ export function Form<T = FormValues>(props: FormProps<T>) {
   const [message, setMessage] = React.useState<string | null>(null)
   const [reset, setReset] = React.useState<{ version: number; names: string[] | null }>({ version: 0, names: null })
 
-  // External errors (page, provider, props, useForm). Editing a field hides its error until new errors arrive.
+  // External errors (page, provider, props, Inertia slot). Editing a field hides its error until new errors arrive.
   const external: FormErrors = {
     ...selectErrorBag(pageErrors ?? config.errors, errorBag),
     ...errorsProp,
-    ...(useForm ? (useForm.errors as FormErrors) : null),
   }
   const externalKey = JSON.stringify(external)
   const [edited, setEdited] = React.useState<{ key: string; names: string[] }>({ key: externalKey, names: [] })
   const editedNames = edited.key === externalKey ? edited.names : []
   let visible = external
   for (const name of editedNames) visible = withoutField(visible, name)
-  const merged = { ...visible, ...serverErrors }
+  const merged = { ...visible, ...slot?.errors, ...serverErrors }
   const mergedKey = JSON.stringify(merged)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `mergedKey` stands for the contents of `merged`.
   const errors = React.useMemo<FormErrors>(() => merged, [mergedKey])
 
   // New external errors (e.g. after an Inertia visit) move focus too. Declared before the focus effect below.
-  const hasExternal = errorEntries(external).length > 0
+  const hasExternal = errorEntries(merged).length > 0
   React.useEffect(() => {
     if (hasExternal) pendingFocus.current = true
-  }, [externalKey, hasExternal])
+  }, [mergedKey, hasExternal])
 
-  const processing = !!processingProp || submitting || !!useForm?.processing
-  const shownProgress = useForm?.progress?.percentage ?? progress
+  const processing = !!processingProp || submitting || !!slot?.processing
+  const shownProgress = slot?.progress?.percentage ?? progress
 
   const setErrors = React.useCallback((next: FormErrors | null, nextMessage?: string | null) => {
     const entries = errorEntries(next)
@@ -223,8 +279,8 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     }
   }, [])
 
-  const formErrors = useForm?.errors
-  const formClearErrors = useForm?.clearErrors
+  const formErrors = slot?.errors
+  const formClearErrors = slot?.clearErrors
   const clearErrors = React.useCallback(
     (name: string) => {
       setServerErrors((current) => {
@@ -293,34 +349,6 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     }
   }
 
-  function submitUseForm(form: InertiaFormLike) {
-    const url = resolved.url ?? (typeof window === "undefined" ? "" : window.location.href)
-    // Laravel can't read multipart bodies of PUT / PATCH requests: send those as POST with `_method`.
-    // `useForm` keeps a single transform, so set one only when it's needed: the page's own stays otherwise.
-    const viaPost = spoof && files
-    if (viaPost) form.transform?.(((data: Record<string, unknown>) => ({ ...data, _method: method })) as never)
-    const submit = form.submit as unknown as (method: string, url: string, options: Record<string, unknown>) => void
-    submit(viaPost ? "post" : method, url, {
-      ...options,
-      errorBag,
-      forceFormData: files || undefined,
-      onStart: () => setStatus("submitting"),
-      onProgress: (event?: { percentage?: number }) => {
-        if (event?.percentage !== undefined) onProgress?.(event.percentage)
-      },
-      onSuccess: (page: unknown) => {
-        finishWithSuccess(page)
-        const names = Array.isArray(resetOnSuccess) ? resetOnSuccess : []
-        if (resetOnSuccess) form.reset?.(...names)
-      },
-      onError: (errs: FormErrors) => {
-        setStatus("error")
-        pendingFocus.current = true
-        onError?.(errs, { errors: errs })
-      },
-    })
-  }
-
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     if (busy.current || processing) {
       event.preventDefault() // no double submits
@@ -330,16 +358,11 @@ export function Form<T = FormValues>(props: FormProps<T>) {
 
     if (onSubmit) {
       event.preventDefault()
-      const values = (useForm ? useForm.data : formDataToObject(new FormData(element))) as T
+      const values = formDataToObject(new FormData(element)) as T
       void runHandler(values, event)
       return
     }
-    if (useForm) {
-      event.preventDefault()
-      submitUseForm(useForm)
-      return
-    }
-    if (router) {
+    if (router?.submit) {
       event.preventDefault()
       const data = new FormData(element, (event.nativeEvent as SubmitEvent).submitter ?? undefined)
       busy.current = true
@@ -387,54 +410,81 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     if (name) clearErrors(name)
   }
 
-  const store = React.useMemo(
-    () => (useForm ? storeFor(useForm as unknown as Parameters<typeof storeFor>[0]) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [useForm?.data, useForm?.setData],
-  )
-
   // Fields re-render with the form anyway (they are its children), so this isn't memoized.
   const state: FormState = {
     processing,
-    status,
+    status: slot
+      ? processing
+        ? "submitting"
+        : Object.keys(errors).length
+          ? "error"
+          : slot.wasSuccessful
+            ? "success"
+            : "idle"
+      : status,
+    isDirty: slot?.isDirty,
+    wasSuccessful: slot?.wasSuccessful,
+    recentlySuccessful: slot?.recentlySuccessful,
     progress: shownProgress ?? null,
     disabled: !!disabled || (disableWhileProcessing && processing),
     errors,
     message,
     setErrors,
     clearErrors,
-    resetVersion: reset.version,
-    resetNames: reset.names,
+    resetVersion: (transportReset ?? reset).version,
+    resetNames: (transportReset ?? reset).names,
     formRef,
   }
 
+  const attach = React.useCallback(
+    (node: HTMLElement | null) => {
+      const element = node?.closest("form") ?? null
+      formRef.current = element
+      if (typeof ref === "function") return ref(element)
+      if (ref) ref.current = element
+    },
+    [ref],
+  )
+  const Scope = components?.Form ?? ui.Form
   let content: React.ReactNode = (
-    <FormStateProvider value={state}>
-      <ui.Form
+    <Scope
+      aria-busy={processing || undefined}
+      onChange={
+        slot
+          ? (event) => {
+              const name = (event.target as HTMLInputElement).name
+              if (name) clearErrors(name)
+            }
+          : undefined
+      }
+      ref={slot ? attach : undefined}
+      processing={processing}
+      disabled={!!disabled || (disableWhileProcessing && processing)}
+      errors={errors}
+    >
+      {csrf && !SAFE_METHODS.includes(method) && token ? <input type="hidden" name="_token" value={token} /> : null}
+      {spoof ? <input type="hidden" name="_method" value={method.toUpperCase()} /> : null}
+      {summary ? <ErrorSummary title={summaryTitle} /> : <ErrorSummary errors={null} title={summaryTitle} />}
+      {children}
+    </Scope>
+  )
+  if (!slot)
+    content = (
+      <form
         {...formProps}
-        ref={(node: HTMLFormElement | null) => {
-          formRef.current = node
-          if (typeof ref === "function") ref(node)
-          else if (ref) ref.current = node
-        }}
+        ref={attach}
         action={resolved.url}
         method={htmlMethod}
         encType={files ? "multipart/form-data" : encType}
         data-status={status}
         aria-busy={processing || undefined}
-        processing={processing}
         onSubmit={handleSubmit}
         onChange={handleChange}
       >
-        {csrf && !SAFE_METHODS.includes(method) && token ? <input type="hidden" name="_token" value={token} /> : null}
-        {spoof ? <input type="hidden" name="_method" value={method.toUpperCase()} /> : null}
-        {summary ? <ErrorSummary title={summaryTitle} /> : <ErrorSummary errors={null} title={summaryTitle} />}
-        {children}
-      </ui.Form>
-    </FormStateProvider>
-  )
-
-  if (store) content = <FormValuesProvider value={store}>{content}</FormValuesProvider>
+        {content}
+      </form>
+    )
+  content = <FormStateProvider value={state}>{content}</FormStateProvider>
   const oldInput = old !== undefined ? old : routerOld
   if (oldInput !== undefined) content = <OldInput old={oldInput}>{content}</OldInput>
   if (model !== undefined && model !== null) content = <Model model={model}>{content}</Model>
@@ -582,6 +632,9 @@ export function useFormStatus() {
     processing: form?.processing ?? false,
     status: form?.status ?? "idle",
     progress: form?.progress ?? null,
+    isDirty: form?.isDirty ?? false,
+    wasSuccessful: form?.wasSuccessful ?? form?.status === "success",
+    recentlySuccessful: form?.recentlySuccessful ?? false,
     errors: form?.errors ?? {},
   }
 }

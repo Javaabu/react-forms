@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import type { ModelProp } from "../core/binding"
-import { useFieldErrors, useFormState, useFormValues } from "../core/form-context"
+import { useFieldErrors, useFormState } from "../core/form-context"
 import { useUi } from "../core/provider"
 import { useFormsTranslation } from "../core/strings"
 import { nameToId, nameToLabel } from "../support/str"
@@ -205,11 +205,6 @@ export interface FieldStateOptions<T> {
   controlled?: T
   /** Changes when the starting value changes (the model loaded later). Default: `initial`. */
   key?: unknown
-  /** Converts between the field's value and the external store's (`useForm` data). */
-  toStore?: (value: T) => unknown
-  fromStore?: (raw: unknown) => T
-  /** `false`: never read or write the form's external store (the component handles it). */
-  store?: boolean
 }
 
 /**
@@ -225,58 +220,18 @@ export function useResetVersion(name: string): number {
   return resets ? version : applied
 }
 
-/**
- * Writes `value` to the form's external store (Inertia `useForm` data) on mount
- * and whenever it changes, unless the store already holds it. For fields whose
- * value comes from props (`Hidden`, controlled fields) rather than from typing.
- */
-export function useSyncToStore(name: string, value: unknown, enabled = true) {
-  const store = useFormValues()
-  const key = JSON.stringify(value ?? null)
-  React.useEffect(() => {
-    if (!enabled || !store || !name) return
-    if (store.has(name) && JSON.stringify(store.get(name) ?? null) === key) return
-    store.set(name, value)
-    // Only a new value writes: a store that changed on its own keeps what it holds until then.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, key, enabled, !!store])
-}
-
-/**
- * A field's value. In order: the user's `value` prop, the form's external
- * store (Inertia `useForm` data) when it has the field, or the field's own state,
- * starting at `initial` (old input → model → default) and returning to it on a reset.
- * A controlled value is written to the store too, so `useForm` submits what is shown.
- */
 export function useFieldState<T>(name: string, initial: T, options: FieldStateOptions<T> = {}) {
-  const external = useFormValues()
-  const store = options.store === false ? null : external
   const form = useFormState()
   const resetVersion = useResetVersion(name)
   const [own, setOwn] = useSyncedState(initial, `${String(options.key ?? JSON.stringify(initial))}:${resetVersion}`)
-  const inStore = !!store && store.has(name)
-  const stored = inStore ? (options.fromStore ? options.fromStore(store.get(name)) : (store.get(name) as T)) : own
-  const controlled = options.controlled !== undefined
-  const toStore = (value: T) => (options.toStore ? options.toStore(value) : value)
-
-  // A store submits only what it holds, so give it the starting value of fields it doesn't know yet.
-  React.useEffect(() => {
-    if (store && name && !store.has(name)) store.set(name, toStore(controlled ? options.controlled! : initial))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store, name])
-
-  // A controlled value that changes (a map click moving `Latitude`) goes to the store as well.
-  useSyncToStore(name, controlled ? toStore(options.controlled!) : undefined, controlled && !!store)
-
   const set = React.useCallback(
     (next: T) => {
       setOwn(next)
-      if (store) store.set(name, options.toStore ? options.toStore(next) : next)
       form?.clearErrors(name)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store, name, form?.clearErrors, setOwn],
+    [name, form?.clearErrors, setOwn],
   )
 
-  return [controlled ? options.controlled! : stored, set] as const
+  return [options.controlled !== undefined ? options.controlled : own, set] as const
 }

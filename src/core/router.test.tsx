@@ -78,7 +78,7 @@ describe("Form with Wayfinder routes", () => {
   })
 
   it("passes the route's URL and real method to the router", async () => {
-    const submit = vi.fn<FormsRouter["submit"]>()
+    const submit = vi.fn<NonNullable<FormsRouter["submit"]>>()
     render(
       <FormsProvider router={{ name: "test", submit }}>
         <Form action={update({ id: 4 })} errorBag="editUser" preserveScroll>

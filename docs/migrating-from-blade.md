@@ -69,3 +69,5 @@ Attributes become camelCase props (`show-label` → `showLabel`, `:options="$x"`
 - **`Form summary`** defaults to `false`, as in Blade. A failed client-side submit (not a validation error) always shows its message at the top.
 
 Every component and attribute, with its Blade counterpart, is in [Parity with javaabu/forms](./parity).
+
+With Inertia, configure `router={inertia}` and render the same named fields. React descendants can access Inertia’s form context. See [Inertia](./advanced-usage/inertia).

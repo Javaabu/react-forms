@@ -47,7 +47,7 @@ export function Button({ color = "primary", animate, type = "button", onClick, l
         const owner = event.currentTarget.form
         if (!owner || !owner.checkValidity()) return
         setClicked(true)
-        // A submit something else handled (`Form` with a router, `useForm` or `onSubmit`, or your own
+        // A submit something else handled (`Form` with a router or `onSubmit`, or your own
         // handler) isn't a page load: the form's processing state drives the spinner from here.
         // React's handlers run after this listener, so look once the event is done.
         owner.addEventListener(
