@@ -1,12 +1,8 @@
 "use client"
 
-import { TextInput } from "@javaabu/onu"
-
 import type * as React from "react"
 
-import { AuthField, AuthLink, AuthShell, str, type AuthFormProps } from "./_auth-shell"
-
-import { useFormsTranslation } from "../../core/strings"
+import { AuthLink, AuthShell, useAuthFields, type AuthFormProps } from "./_auth-shell"
 
 export interface ForgotPasswordValues {
   email: string
@@ -17,35 +13,35 @@ export interface ForgotPasswordFormProps extends AuthFormProps<ForgotPasswordVal
   signInHref?: string
 }
 
-/** Asks for an email to send a password reset link to. Pass `status` once the link is sent. */
+/** Requests a password reset link. Pass `status` once the link is sent. */
 export function ForgotPasswordForm({
   signInHref,
   title,
   description,
+  username,
+  labels,
   defaultValues,
   submitLabel,
   extraFields,
   ...props
 }: ForgotPasswordFormProps) {
-  const { t } = useFormsTranslation()
+  const { label, usernameField, usernameValue } = useAuthFields(labels, username, defaultValues?.email)
   return (
     <AuthShell<ForgotPasswordValues>
-      title={title ?? t("auth_forgotTitle")}
-      description={description ?? t("auth_forgotDescription")}
-      toValues={(v) => ({ email: str(v, "email") })}
-      submit={submitLabel ?? t("auth_sendResetLink")}
+      title={title ?? label("auth_forgotTitle")}
+      description={description ?? label("auth_forgotDescription")}
+      toValues={(v) => ({ email: usernameValue(v) })}
+      submit={submitLabel ?? label("auth_sendResetLink")}
       after={
         signInHref ? (
           <p className="text-sm text-center">
-            <AuthLink href={signInHref}>{t("auth_backToSignIn")}</AuthLink>
+            <AuthLink href={signInHref}>{label("auth_backToSignIn")}</AuthLink>
           </p>
         ) : null
       }
       {...props}
     >
-      <AuthField label={t("auth_email")} name="email" required>
-        <TextInput type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={defaultValues?.email} />
-      </AuthField>
+      {usernameField}
       {extraFields}
     </AuthShell>
   )

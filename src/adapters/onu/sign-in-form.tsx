@@ -1,12 +1,10 @@
 "use client"
 
-import { cn, PasswordInput, TextInput, Divider } from "@javaabu/onu"
+import { cn, PasswordInput, Divider } from "@javaabu/onu"
 
 import * as React from "react"
 
-import { AuthField, AuthLink, AuthShell, CheckboxRow, str, type AuthFormProps } from "./_auth-shell"
-
-import { useFormsTranslation } from "../../core/strings"
+import { AuthField, AuthLink, AuthShell, CheckboxRow, str, useAuthFields, type AuthFormProps } from "./_auth-shell"
 
 export interface SignInValues {
   email: string
@@ -25,7 +23,7 @@ export interface SignInFormProps extends AuthFormProps<SignInValues> {
   sso?: React.ReactNode
 }
 
-/** Email + password sign-in form with remember me, forgot-password link and an optional single sign-on slot. */
+/** Username and password sign-in form with remember me, forgot-password link and an optional single sign-on slot. */
 export function SignInForm({
   forgotPasswordHref,
   registerHref,
@@ -33,25 +31,29 @@ export function SignInForm({
   sso,
   title,
   description,
+  username,
+  labels,
   defaultValues,
   submitLabel,
   extraFields,
   classNames,
   ...props
 }: SignInFormProps) {
-  const { t } = useFormsTranslation()
+  const { label, usernameField, usernameValue } = useAuthFields(labels, username, defaultValues?.email, {
+    autoComplete: "username",
+  })
   return (
     <AuthShell<SignInValues>
-      title={title ?? t("auth_signInTitle")}
-      description={description ?? t("auth_signInDescription")}
-      toValues={(v) => ({ email: str(v, "email"), password: str(v, "password"), remember: !!v.remember })}
-      submit={submitLabel ?? t("auth_signIn")}
+      title={title ?? label("auth_signInTitle")}
+      description={description ?? label("auth_signInDescription")}
+      toValues={(v) => ({ email: usernameValue(v), password: str(v, "password"), remember: !!v.remember })}
+      submit={submitLabel ?? label("auth_signIn")}
       after={
         <>
           {sso ? (
             <>
               {/* Lines either side of the label, no background, so it suits any card surface. */}
-              <Divider label={t("auth_or")} className="text-sm" />
+              <Divider label={label("auth_or")} className="text-sm" />
               <div data-slot="auth-sso" className={cn("grid", classNames?.sso)}>
                 {sso}
               </div>
@@ -59,7 +61,7 @@ export function SignInForm({
           ) : null}
           {registerHref ? (
             <p className="text-sm text-center text-muted-foreground">
-              {t("auth_noAccount")} <AuthLink href={registerHref}>{t("auth_createAccount")}</AuthLink>
+              {label("auth_noAccount")} <AuthLink href={registerHref}>{label("auth_createAccount")}</AuthLink>
             </p>
           ) : null}
         </>
@@ -67,27 +69,19 @@ export function SignInForm({
       classNames={classNames}
       {...props}
     >
-      <AuthField label={t("auth_email")} name="email" required>
-        <TextInput
-          type="email"
-          autoComplete="username"
-          inputMode="email"
-          dir="ltr"
-          defaultValue={defaultValues?.email}
-        />
-      </AuthField>
+      {usernameField}
       <AuthField
-        label={t("auth_password")}
+        label={label("auth_password")}
         name="password"
         required
         labelAside={
-          forgotPasswordHref ? <AuthLink href={forgotPasswordHref}>{t("auth_forgotPassword")}</AuthLink> : null
+          forgotPasswordHref ? <AuthLink href={forgotPasswordHref}>{label("auth_forgotPassword")}</AuthLink> : null
         }
       >
         <PasswordInput autoComplete="current-password" defaultValue={defaultValues?.password} />
       </AuthField>
       {showRemember ? (
-        <CheckboxRow name="remember" label={t("auth_remember")} defaultChecked={defaultValues?.remember} />
+        <CheckboxRow name="remember" label={label("auth_remember")} defaultChecked={defaultValues?.remember} />
       ) : null}
       {extraFields}
     </AuthShell>

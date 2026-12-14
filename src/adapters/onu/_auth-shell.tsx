@@ -12,8 +12,10 @@ import {
   type FormErrors,
   Label,
   SubmitButton,
+  TextInput,
 } from "@javaabu/onu"
 
+import { useFormsTranslation, type FormsMessageKey } from "../../core/strings"
 import { useFormState, useFieldErrors } from "../../core/form-context"
 import { Form, type FormProps } from "../../components/form"
 import type { FormValues } from "../../core/router"
@@ -25,6 +27,19 @@ import * as React from "react"
  * fields (from `extraFields`) as `FormData` values (`string`, `File` or arrays).
  */
 export type AuthFormValues<V> = V & Record<string, unknown>
+
+export type AuthLabelKey = Extract<FormsMessageKey, `auth_${string}`>
+
+export interface AuthUsernameField {
+  name?: string
+  label?: React.ReactNode
+  type?: "email" | "text" | "tel"
+  autoComplete?: string
+  inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"]
+  dir?: "ltr" | "rtl" | "auto"
+}
+
+type AuthLabels = Partial<Record<AuthLabelKey, React.ReactNode>>
 
 export interface AuthFormProps<V> extends Omit<
   CardProps,
@@ -45,6 +60,10 @@ export interface AuthFormProps<V> extends Omit<
   status?: React.ReactNode
   /** Logo or illustration above the title. */
   logo?: React.ReactNode
+  /** Override the submitted field name and input attributes. Typed values and defaults retain the email key. */
+  username?: AuthUsernameField
+  /** Override individual auth messages for this form. */
+  labels?: AuthLabels
   defaultValues?: Partial<V>
   /** Submit button label. */
   submitLabel?: React.ReactNode
@@ -94,6 +113,30 @@ export function AuthLink({
 export function AuthField(props: React.ComponentProps<typeof FormField>) {
   const errors = useFieldErrors(props.name)
   return <FormField {...props} error={errors} disabled={useFormState()?.disabled} />
+}
+
+export function useAuthFields(
+  labels: AuthLabels | undefined,
+  username: AuthUsernameField = {},
+  defaultValue?: string,
+  { autoComplete = "email", readOnly }: { autoComplete?: string; readOnly?: boolean } = {},
+) {
+  const { t } = useFormsTranslation()
+  const label = (key: AuthLabelKey) => labels?.[key] ?? t(key)
+  const { name = "email", type = "email" } = username
+  const usernameField = (
+    <AuthField label={username.label ?? label("auth_email")} name={name} required>
+      <TextInput
+        type={type}
+        autoComplete={username.autoComplete ?? autoComplete}
+        inputMode={username.inputMode ?? (type === "email" ? "email" : undefined)}
+        dir={username.dir ?? "ltr"}
+        defaultValue={defaultValue}
+        readOnly={readOnly}
+      />
+    </AuthField>
+  )
+  return { label, usernameField, usernameValue: (values: FormValues) => str(values, name) }
 }
 
 function AuthSubmit(props: React.ComponentProps<typeof SubmitButton>) {

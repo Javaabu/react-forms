@@ -1,5 +1,7 @@
 "use client"
 
+export type { AuthLabelKey, AuthUsernameField } from "./_auth-shell"
+
 import { OnuFormLayout } from "./form-layout"
 import * as React from "react"
 import {

@@ -84,3 +84,5 @@ The adapter contract (`FormsAdapter`, `FormsComponents` and one `…SlotProps` p
 ## Laravel-backed Onu components
 
 [ApiSelect](./advanced-usage/api-select.md) and [SignInForm, RegisterForm, ForgotPasswordForm and ResetPasswordForm](./advanced-usage/auth-forms.md) are exported by `@javaabu/forms/onu`. The root exports [useListingState, listingStateToSearchParams, parseListingSearchParams, normalizePagination and paginatorProps](./advanced-usage/listing-url.md).
+
+The four [Onu auth forms](./advanced-usage/auth-forms.md#custom-usernames-and-wording) accept `username?: AuthUsernameField` and `labels?: Partial<Record<AuthLabelKey, ReactNode>>`. Both types are exported from `@javaabu/forms/onu`.

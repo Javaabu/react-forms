@@ -31,3 +31,9 @@ Every field takes: `name`, `label`, `id`, `model` (`false` ignores the bound mod
 Icons (`startIcon`, `endIcon`, `Icon name`, Blade's `<x-forms::icon>`) take Blade's bundled Lucide names: `arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `circle-alert`, `circle-check`, `circle-x`, `clock`, `download`, `ellipsis`, `external-link`, `eye`, `file`, `file-text`, `image`, `info`, `loader-circle`, `map-pin`, `pencil`, `plus`, `search`, `trash-2`, `triangle-alert`, `upload`, `x`. Any other string is icon font classes (`fa-solid fa-mosque`). Use the same names as the Blade page: `pencil` for edit, `trash-2` for delete, `eye` for view.
 
 Options take Laravel's shapes: `{ id: "Label" }` (`pluck('name', 'id')`), a PHP list (values are indexes), ordered pairs `[[10, "Ten"]]`, records `[{ id, name }]` (`nameField`, `idField`), or `{ value, label }`.
+
+## Onu auth forms
+
+Import `SignInForm`, `RegisterForm`, `ForgotPasswordForm`, `ResetPasswordForm` and types `AuthUsernameField`, `AuthLabelKey` from `@javaabu/forms/onu`. Match Laravel's username column with `username={{ name: "phone", type: "tel", label: "Phone" }}`. Set `autoComplete`, `inputMode` and `dir` as needed. Submission and errors use `phone`. Prefill with `defaultValues.email`. Custom `onSubmit` receives both `phone` and the typed `email` alias.
+
+Override individual translated messages with `labels={{ auth_signInDescription: "Enter your phone number and password." }}`. Keys are the `auth_*` messages and values are React nodes. Explicit `title`, `description`, `submitLabel` and `username.label` take precedence.

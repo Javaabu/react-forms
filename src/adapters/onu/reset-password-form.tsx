@@ -1,12 +1,10 @@
 "use client"
 
-import { PasswordInput, TextInput } from "@javaabu/onu"
+import { PasswordInput } from "@javaabu/onu"
 
 import type * as React from "react"
 
-import { AuthField, AuthLink, AuthShell, str, type AuthFormProps } from "./_auth-shell"
-
-import { useFormsTranslation } from "../../core/strings"
+import { AuthField, AuthLink, AuthShell, str, useAuthFields, type AuthFormProps } from "./_auth-shell"
 
 export interface ResetPasswordValues {
   token: string
@@ -18,7 +16,7 @@ export interface ResetPasswordValues {
 export interface ResetPasswordFormProps extends AuthFormProps<ResetPasswordValues> {
   /** The reset token from the emailed link; sent as a hidden `token` field. */
   token: string
-  /** Lock the email field (it usually comes from the link). Default `false`. */
+  /** Lock the username field (it usually comes from the link). Default `false`. */
   emailReadOnly?: boolean
   signInHref?: string
 }
@@ -30,47 +28,42 @@ export function ResetPasswordForm({
   signInHref,
   title,
   description,
+  username,
+  labels,
   defaultValues,
   submitLabel,
   extraFields,
   ...props
 }: ResetPasswordFormProps) {
-  const { t } = useFormsTranslation()
+  const { label, usernameField, usernameValue } = useAuthFields(labels, username, defaultValues?.email, {
+    readOnly: emailReadOnly,
+  })
   return (
     <AuthShell<ResetPasswordValues>
-      title={title ?? t("auth_resetTitle")}
-      description={description ?? t("auth_resetDescription")}
+      title={title ?? label("auth_resetTitle")}
+      description={description ?? label("auth_resetDescription")}
       toValues={(v) => ({
         token: str(v, "token"),
-        email: str(v, "email"),
+        email: usernameValue(v),
         password: str(v, "password"),
         password_confirmation: str(v, "password_confirmation"),
       })}
-      submit={submitLabel ?? t("auth_resetPassword")}
+      submit={submitLabel ?? label("auth_resetPassword")}
       after={
         signInHref ? (
           <p className="text-sm text-center">
-            <AuthLink href={signInHref}>{t("auth_backToSignIn")}</AuthLink>
+            <AuthLink href={signInHref}>{label("auth_backToSignIn")}</AuthLink>
           </p>
         ) : null
       }
       {...props}
     >
       <input type="hidden" name="token" value={token} />
-      <AuthField label={t("auth_email")} name="email" required>
-        <TextInput
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          dir="ltr"
-          readOnly={emailReadOnly}
-          defaultValue={defaultValues?.email}
-        />
-      </AuthField>
-      <AuthField label={t("auth_newPassword")} name="password" required>
+      {usernameField}
+      <AuthField label={label("auth_newPassword")} name="password" required>
         <PasswordInput autoComplete="new-password" />
       </AuthField>
-      <AuthField label={t("auth_confirmPassword")} name="password_confirmation" required>
+      <AuthField label={label("auth_confirmPassword")} name="password_confirmation" required>
         <PasswordInput autoComplete="new-password" />
       </AuthField>
       {extraFields}
