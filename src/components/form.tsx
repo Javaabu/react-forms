@@ -292,6 +292,18 @@ function FormBody<T>(
   }, [mergedKey, hasExternal])
 
   const processing = !!processingProp || submitting || !!slot?.processing
+  // A disabled control can lose focus during a submit. Never interrupt a user who moved on.
+  const lastFocused = React.useRef<HTMLElement | null>(null)
+  const fieldsDisabled = disableWhileProcessing && processing
+  const wasDisabled = React.useRef(fieldsDisabled)
+  React.useEffect(() => {
+    const ended = wasDisabled.current && !fieldsDisabled
+    wasDisabled.current = fieldsDisabled
+    const target = lastFocused.current
+    if (ended && target && formRef.current?.contains(target) && document.activeElement === document.body) {
+      target.focus({ preventScroll: true })
+    }
+  }, [fieldsDisabled])
   const shownProgress = slot?.progress?.percentage ?? progress
 
   const setErrors = React.useCallback((next: FormErrors | null, nextMessage?: string | null) => {
@@ -428,15 +440,16 @@ function FormBody<T>(
     }
     const element = event.currentTarget
 
+    const submitter = (event.nativeEvent as SubmitEvent).submitter ?? undefined
     if (onSubmit) {
       event.preventDefault()
-      const values = formDataToObject(new FormData(element)) as T
+      const values = formDataToObject(new FormData(element, submitter)) as T
       void runHandler(values, event)
       return
     }
     if (router?.submit) {
       event.preventDefault()
-      const data = new FormData(element, (event.nativeEvent as SubmitEvent).submitter ?? undefined)
+      const data = new FormData(element, submitter)
       busy.current = true
       setServerErrors(null)
       setMessage(null)
@@ -534,6 +547,9 @@ function FormBody<T>(
   const Scope = components?.Form ?? ui.Form
   let content: React.ReactNode = (
     <Scope
+      onFocusCapture={(event) => {
+        lastFocused.current = event.target
+      }}
       aria-busy={processing || undefined}
       onChange={
         slot

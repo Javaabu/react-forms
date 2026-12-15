@@ -31,3 +31,44 @@ describe("resetOnSuccess", () => {
     expect(screen.getByLabelText("B")).toHaveValue("ދެވަނަ")
   })
 })
+
+it("includes only the submit button that triggered a custom submission", async () => {
+  const submit = vi.fn()
+  render(
+    <Form action="/x" onSubmit={submit}>
+      <button name="action" value="draft">
+        ޑްރާފްޓް
+      </button>
+      <button name="action" value="publish">
+        Publish
+      </button>
+    </Form>,
+  )
+  await act(async () => {
+    fireEvent.click(screen.getByText("ޑްރާފްޓް"))
+  })
+  expect(submit).toHaveBeenCalledWith(expect.objectContaining({ action: "draft" }), expect.anything())
+})
+
+it("restores lost focus after processing without stealing focus from another control", () => {
+  const ui = (processing: boolean) => (
+    <>
+      <Form action="/x" processing={processing}>
+        <Text name="a" label="ނަން" />
+      </Form>
+      <button>Outside</button>
+    </>
+  )
+  const { rerender } = render(ui(false))
+  const input = screen.getByLabelText("ނަން")
+  input.focus()
+  rerender(ui(true))
+  input.blur()
+  rerender(ui(false))
+  expect(input).toHaveFocus()
+  rerender(ui(true))
+  const outside = screen.getByText("Outside")
+  outside.focus()
+  rerender(ui(false))
+  expect(outside).toHaveFocus()
+})

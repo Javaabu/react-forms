@@ -44,3 +44,37 @@ it("requests the next Laravel page when the list scrolls to its end", async () =
   fireEvent.scroll(list)
   expect(fetcher).toHaveBeenCalledTimes(2)
 })
+
+it("keeps a controlled selection loaded together with its parent", () => {
+  const onValueChange = vi.fn()
+  const props = { onValueChange, initialOptions: [{ value: "1", label: "މާލެ" }] }
+  const { rerender } = render(<ApiSelect {...props} parentValue={null} value={null} />)
+  rerender(<ApiSelect {...props} parentValue="K" value="1" />)
+  expect(screen.getByRole("combobox")).toHaveTextContent("މާލެ")
+  rerender(<ApiSelect {...props} parentValue="S" value="2" />)
+  expect(onValueChange).not.toHaveBeenCalled()
+})
+
+it("retains values set before the parent arrives and clears stale multiple selections", () => {
+  const onValueChange = vi.fn()
+  const props = { multiple: true, onValueChange, initialOptions: [{ value: "1", label: "މާލެ" }] } as const
+  const { rerender } = render(<ApiSelect {...props} parentValue={undefined} value={["1"]} />)
+  rerender(<ApiSelect {...props} parentValue="K" value={["1"]} />)
+  expect(onValueChange).not.toHaveBeenCalled()
+  rerender(<ApiSelect {...props} parentValue="S" value={["1"]} />)
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith([], [])
+})
+
+it("keeps an uncontrolled default through parent loading and never restores it after clearing", () => {
+  const onValueChange = vi.fn()
+  const props = { defaultValue: "1", onValueChange, initialOptions: [{ value: "1", label: "މާލެ" }] }
+  const { rerender } = render(<ApiSelect {...props} parentValue={null} />)
+  rerender(<ApiSelect {...props} parentValue="K" />)
+  expect(screen.getByRole("combobox")).toHaveTextContent("މާލެ")
+  expect(onValueChange).not.toHaveBeenCalled()
+  rerender(<ApiSelect {...props} parentValue="S" />)
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null, null)
+  expect(screen.getByRole("combobox")).not.toHaveTextContent("މާލެ")
+  rerender(<ApiSelect {...props} parentValue="K" />)
+  expect(screen.getByRole("combobox")).not.toHaveTextContent("މާލެ")
+})

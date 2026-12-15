@@ -41,7 +41,7 @@ In this order:
 | You pass | The form |
 | --- | --- |
 | `FormsProvider router={inertia}` | Inertia’s Form submits the named controls and owns the request lifecycle. |
-| `onSubmit` | Calls it with the submitted values. Return a promise to show the processing state; throw a 422 to show its errors. |
+| `onSubmit` | Calls it with the submitted values, including the clicked submit button’s name and value. Return a promise to show the processing state; throw a 422 to show its errors. |
 | `FormsProvider router` | Submits through the configured router, such as `fetchRouter` for JSON endpoints. |
 | nothing | Submits natively, like a Blade form. |
 
@@ -63,7 +63,7 @@ In this order:
 </Form>
 ```
 
-While a client-side submit runs, the form’s fields are disabled (`disableWhileProcessing={false}` keeps them enabled) and `Submit` shows a spinner. A second submit is ignored. Errors show under their fields; see [Validation errors](./errors).
+While a client-side submit runs, the form’s fields are disabled (`disableWhileProcessing={false}` keeps them enabled) and `Submit` shows a spinner. A second submit is ignored. If disabling a field drops focus, the form restores it when processing finishes unless the user moved elsewhere. Errors show under their fields; see [Validation errors](./errors).
 
 ## Form props
 

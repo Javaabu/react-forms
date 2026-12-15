@@ -8,6 +8,7 @@ import {
   FilterSubmit,
   NoItems,
   Pagination,
+  paginatorProps,
   PerPage,
   SearchForm,
   Table,
@@ -266,12 +267,49 @@ describe("Pagination", () => {
   })
 })
 
-it("maps a simple resource paginator's next link to controlled pagination props", async () => {
-  const { paginatorProps } = await import("./listing")
+it("uses the server’s next link even when the resource path differs", () => {
   const props = paginatorProps({
     meta: { current_page: 2, per_page: "10", path: "/users?active=1" },
     links: { next: "/users?page=3" },
   })
   expect(props).toMatchObject({ page: 2, perPage: 10, hasNextPage: true })
-  expect(props.getPageHref?.(3)).toBe("/users?active=1&page=3")
+  expect(props.getPageHref?.(3)).toBe("/users?page=3")
+})
+
+it("falls back to the paginator path when the server provides no links", () => {
+  const props = paginatorProps({ current_page: 2, path: "/users?active=1#results" })
+  expect(props.getPageHref?.(3)).toBe("/users?active=1&page=3#results")
+})
+
+it("keeps the server's query and page parameter even for pages omitted from the links", () => {
+  const url = (n: number) => `/users?active=1&users_page=${n}#results`
+  const paginator = {
+    current_page: 2,
+    per_page: 15,
+    total: 150,
+    last_page: 10,
+    path: "/users",
+    first_page_url: url(1),
+    last_page_url: url(10),
+    next_page_url: url(3),
+    prev_page_url: url(1),
+    links: [
+      { url: url(2), label: "2", active: true },
+      { url: url(3), page: 3, label: "Next", active: false },
+      { url: null, label: "...", active: false },
+    ],
+  }
+  const props = paginatorProps(paginator)
+  expect(props.getPageHref?.(1)).toBe(url(1))
+  expect(props.getPageHref?.(3)).toBe(url(3))
+  expect(props.getPageHref?.(4)).toBe(url(4))
+  expect(props.getPageHref?.(10)).toBe(url(10))
+  render(<Pagination paginator={paginator} />)
+  expect(screen.getByLabelText("Next").closest("a")).toHaveAttribute("href", url(3))
+})
+
+it("uses only known links when a paginator has no path or page query parameter", () => {
+  const props = paginatorProps({ meta: { current_page: 2 }, links: { prev: "/users/1", next: "/users/3" } })
+  expect(props.getPageHref?.(3)).toBe("/users/3")
+  expect(props.getPageHref?.(4)).toBeUndefined()
 })

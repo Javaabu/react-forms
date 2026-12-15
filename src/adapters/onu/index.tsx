@@ -320,8 +320,8 @@ function OnuSelect({
       options={choices}
       placeholder={placeholder}
       clearable={clearable}
-      value={value[0] ?? ""}
-      onValueChange={(v: string) => onValueChange(v ? [v] : [])}
+      value={value[0] ?? null}
+      onValueChange={(v: string | null) => onValueChange(v ? [v] : [])}
     />
   )
 }

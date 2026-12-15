@@ -46,7 +46,7 @@ sidebar_position: 1.6
 | `useTableSelection()` | — | ⚛️ | The table's selection for content inside it (`bulkForm`): selected and page row ids (a row that leaves the page leaves the selection), `setSelected()` ([#22](https://github.com/Javaabu/react-forms/issues/22)). Blade's bulk actions read the checkboxes with js-utilities. |
 | `splitFieldProps`, `useField`, `useFieldValue`, `useFieldState`, `usePublishField` | — | ⚛️ | Hooks for [custom fields](./advanced-usage/custom-fields) that behave like the built-in ones: reset, `ConditionalWrapper`, errors ([#23](https://github.com/Javaabu/react-forms/issues/23)). Blade has no counterpart: a Blade field is markup that submits natively. |
 | `BulkActions`, `Filter`, `FilterSubmit`, `PerPage`, `SearchForm`, `NoItems` | `bulk-actions`, `filter`, `filter-submit`, `per-page`, `search-form`, `no-items` | ✅ | |
-| `Pagination` | `pagination` | ✅ | New in v2. Takes a paginator's JSON in React. |
+| `Pagination` | `pagination` | ✅ | New in v2. Takes a paginator's JSON in React and preserves the server’s URLs and custom page parameter. |
 | `Icon` | `icon` | ✅ | `name`, `className`. The same 30 bundled Lucide names; any other name is icon font classes (`<i class>`) in both. React also has `chevrons-up-down` and the aliases `close` (`x`) and `error` (`circle-alert`). The Onu adapter draws them with Onu's `Icon`. See [Icons](./basic-usage/icons). |
 | — | `js-errors` | 🅱️ | A placeholder for js-utilities' AJAX errors. React shows those errors itself. |
 

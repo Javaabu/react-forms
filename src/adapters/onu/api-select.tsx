@@ -95,23 +95,27 @@ export function ApiSelect<T>(props: ApiSelectProps<T>) {
       fetchApiOptions(source, query, page, signal),
     [source],
   )
-  const dependency = JSON.stringify([dependsOn, parentValue])
-  const [initialDependency] = React.useState(dependency)
-  const previousDependency = React.useRef(dependency)
+  const dependency = JSON.stringify([dependsOn, waiting ? null : parentValue])
+  // The child remounts to discard old search results. Carry an uncontrolled default through
+  // the first parent load only, so returning to the original parent never restores a stale value.
+  const [initial, setInitial] = React.useState({ dependency, waiting, keepDefault: true })
+  if (initial.dependency !== dependency) {
+    setInitial({ dependency, waiting, keepDefault: initial.keepDefault && initial.waiting })
+  }
+  const selection = JSON.stringify(
+    display.value !== undefined ? display.value : initial.keepDefault ? (display.defaultValue ?? null) : null,
+  )
+  const previous = React.useRef({ dependency, selection, waiting })
   React.useEffect(() => {
-    if (previousDependency.current === dependency) return
-    previousDependency.current = dependency
+    const before = previous.current
+    previous.current = { dependency, selection, waiting }
+    if (before.dependency === dependency || before.waiting) return
+    // A controlled edit form may supply both fields together when loading a new record.
+    if (display.value !== undefined && (before.selection !== selection || !display.value?.length)) return
     if (display.multiple) display.onValueChange?.([], [])
     else display.onValueChange?.(null, null)
-  }, [dependency, display])
+  }, [dependency, display, selection, waiting])
   const [labels, setLabels] = React.useState<ChoiceOption[]>([])
-  const selection = JSON.stringify(
-    display.value !== undefined
-      ? display.value
-      : dependency === initialDependency
-        ? (display.defaultValue ?? null)
-        : null,
-  )
   React.useEffect(() => {
     const controller = new AbortController()
 
@@ -147,7 +151,7 @@ export function ApiSelect<T>(props: ApiSelectProps<T>) {
     <AsyncSelect
       key={dependency}
       {...display}
-      {...(dependency !== initialDependency && { defaultValue: undefined })}
+      {...(!initial.keepDefault && { defaultValue: undefined })}
       disabled={display.disabled || waiting}
       placeholder={waiting && parentLabel ? t("select_parent_first", { parent: parentLabel }) : display.placeholder}
       loadOptions={loadOptions}
