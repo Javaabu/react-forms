@@ -82,6 +82,7 @@ While a client-side submit runs, the form’s fields are disabled (`disableWhile
 | `focusOnError` | `boolean` | `true` | Focus the first invalid field when errors arrive. |
 | `disabled` | `boolean` | `false` | Disable every field. |
 | `disableWhileProcessing` | `boolean` | `true` | Disable the fields while submitting. |
+| `saveBar` | `boolean`, layout or `FormSaveBarOptions` | `false` | [Save and discard edits](#save-bar). |
 | `processing` | `boolean` | | Mark the form as processing yourself. |
 | `onSubmit` | `(values, event) => unknown` | | Submit with your own code. |
 | `onSuccess`, `onError`, `onProgress` | | | After a successful submit; after a failed one; upload progress (0–100). |
@@ -127,6 +128,40 @@ import { Button, ButtonGroup, LinkButton, Submit } from "@javaabu/forms"
 # Accessibility
 
 While loading, `Submit` is disabled and marked busy (`aria-busy` in the HTML and shadcn adapters). Labels are tied to their controls, and errors are linked with `aria-describedby`. When errors arrive, the first invalid field takes focus.
+
+## Save bar
+
+Add `saveBar` to an edit form. The bar submits through the form's existing action or handler. You can omit the usual submit button.
+
+```tsx
+<Form key={user.id} model={user} action={update} saveBar>
+  <Text name="name" />
+  <Email name="email" />
+  <Select name="role" options={{ viewer: "Viewer", editor: "Editor" }} />
+</Form>
+```
+
+Save starts disabled. Inside the bar’s form, `useFormStatus().isDirty` reflects the tracked changes. Editing a named field shows the change and enables Save. Reverting all edits disables it again. Discard resets the form to the last successful submission or the values at mount. A failed submission keeps the edits. Draft autosaves are separate. Use a new form key when switching records. For externally controlled fields, supply `onDiscard` to reset your own state. File inputs clear on reset.
+
+Onu shows a side panel on desktop and a bottom bar on phones. Choose `saveBar="side"` or `saveBar="bottom"` to force a layout. With `saveBar="floating"`, keep a regular submit button in the form. A second button appears when the regular one scrolls out of view. Set `target` to watch another element ref or `forceVisible` to always show it.
+
+```tsx
+<Form
+  model={user}
+  action={update}
+  saveBar={{
+    layout: "bottom",
+    saveLabel: "Update user",
+    successMessage: "User saved",
+    labels: { role_id: "Role" },
+  }}
+>
+  <Text name="name" />
+  <Select name="role_id" options={roles} />
+</Form>
+```
+
+Options also include `title`, `discardLabel`, `errorMessage` and `guard`. Set `guard: false` to opt out of the leave warning. Onu handles in-app navigation and browser unload. The HTML and shadcn adapters warn on browser unload and use the shared HTML layout with utility classes. Passwords and file inputs show only that the field changed. Static select options use their labels.
 
 ## Autosave
 

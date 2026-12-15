@@ -36,6 +36,35 @@ function withInertia(ui: React.ReactElement) {
 }
 
 describe("the Inertia router", () => {
+  it("submits the save bar through Inertia and discards to the latest success", async () => {
+    const visit = vi.spyOn(router, "visit").mockImplementation(() => {})
+    try {
+      const { container } = withInertia(
+        <Form action="/users/3" saveBar model={{ name: "Ali" }} components={onu.components}>
+          <Text name="name" />
+        </Form>,
+      )
+      expect(container.querySelector("form")).not.toHaveAttribute("savebar")
+      const input = screen.getByRole("textbox")
+      const save = screen.getByRole("button", { name: "Save" })
+      fireEvent.input(input, { target: { value: "ޢަލީ" } })
+      await waitFor(() => expect(save).toBeEnabled())
+      fireEvent.click(save)
+      expect(visit).toHaveBeenCalledWith("/users/3", expect.objectContaining({ data: { name: "ޢަލީ" } }))
+      await act(async () => {
+        await visit.mock.calls[0]![1]!.onSuccess?.(page as never)
+      })
+      await waitFor(() => expect(save).toBeDisabled())
+      fireEvent.input(input, { target: { value: "Another" } })
+      await waitFor(() => expect(save).toBeEnabled())
+      fireEvent.click(screen.getByRole("button", { name: "Discard" }))
+      expect(input).toHaveValue("ޢަލީ")
+      await waitFor(() => expect(save).toBeDisabled())
+    } finally {
+      visit.mockRestore()
+    }
+  })
+
   it("saves drafts through the Form prop without visiting the Inertia action", async () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {})
     const onSave = vi.fn()

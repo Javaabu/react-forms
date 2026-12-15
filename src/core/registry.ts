@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useFormState } from "./form-context"
 import { FieldScopeContext, scopedName, scopedId } from "./field-scope"
 import { before } from "../support/str"
 
@@ -24,6 +25,9 @@ export interface FieldEntry {
   disabled?: boolean
   /** The field's label text, for error summaries. */
   label?: string
+  display?: string
+  sensitive?: boolean
+  owner?: React.RefObject<HTMLFormElement | null>
 }
 
 /** What a watcher sees: the effective value and, for a single checkbox, whether it is checked. */
@@ -151,6 +155,9 @@ export const registry = {
   getVersion,
   lookup,
   labelOf,
+  forForm(form: HTMLFormElement) {
+    return [...entries.values()].filter((entry) => entry.owner?.current === form)
+  },
   set(key: symbol, entry: FieldEntry) {
     entries.set(key, entry)
     emit()
@@ -191,16 +198,20 @@ export const registry = {
 /** Publishes a field to the registry while it is mounted. */
 export function usePublishField(entry: FieldEntry | null, options: { duplicate?: boolean } = {}) {
   const scope = React.useContext(FieldScopeContext)
+  const owner = useFormState()?.formRef
   const copy = options.duplicate !== false
   const key = React.useMemo(() => Symbol("field"), [])
-  const { id, name, kind, value, checked, disabled, label } = entry ?? { kind: "value" as const, value: undefined }
+  const { id, name, kind, value, checked, disabled, label, display, sensitive } = entry ?? {
+    kind: "value" as const,
+    value: undefined,
+  }
   const active = entry !== null
   const serialized = Array.isArray(value) ? JSON.stringify(value) : value
 
   React.useEffect(() => {
     if (!active) return
-    const field = { id, name, kind, value, checked, disabled, label }
-    registry.set(key, { ...field, name: name && scopedName(scope, name) })
+    const field = { id, name, kind, value, checked, disabled, label, display, sensitive }
+    registry.set(key, { ...field, owner, name: name && scopedName(scope, name) })
     if (!scope || !copy) return
     const fields = scope.fields
     fields.set(key, field)
@@ -208,7 +219,7 @@ export function usePublishField(entry: FieldEntry | null, options: { duplicate?:
       fields.delete(key)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, active, id, name, kind, serialized, checked, disabled, label, scope, copy])
+  }, [key, active, id, name, kind, serialized, checked, disabled, label, display, sensitive, owner, scope, copy])
 
   React.useEffect(() => () => registry.delete(key), [key])
 }

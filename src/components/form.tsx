@@ -2,7 +2,8 @@
 
 import * as React from "react"
 
-import type { FormsComponents } from "../core/adapter"
+import { FormSaveBar } from "../core/form-save-bar"
+import type { FormSaveBarOptions, FormsComponents } from "../core/adapter"
 import { Model, OldInput } from "../core/binding"
 import {
   errorEntries,
@@ -61,6 +62,8 @@ export interface FormProps<T = FormValues>
    */
   action?: FormAction
   /** Save selected draft fields independently of submission and display the adapter's indicator. */
+  /** Show save and discard actions for edits, or a floating submit button. */
+  saveBar?: boolean | FormSaveBarOptions["layout"] | FormSaveBarOptions
   autosave?: boolean | FormAutosaveOptions
   /** HTTP method. `PUT`, `PATCH` and `DELETE` are sent as `POST` with a `_method` field. Default: the route's, else `POST`. */
   method?: string
@@ -118,6 +121,7 @@ const SAFE_METHODS = ["get", "head", "options"]
  * fields and in a summary, and submits natively, through `onSubmit`, or through the configured router.
  */
 export function Form<T = FormValues>(props: FormProps<T>) {
+  const [transportSaves, setTransportSaves] = React.useState(0)
   const [transportReset, setTransportReset] = React.useState({ version: 0, names: null as string[] | null })
   const Owner = useFormsConfig().router?.Form
   if (!Owner) return <FormBody {...props} />
@@ -139,6 +143,7 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     resetOnSuccess,
     disableWhileProcessing,
     autosave: _autosave,
+    saveBar: _saveBar,
     old: _old,
     csrf: _csrf,
     processing: _processing,
@@ -178,6 +183,7 @@ export function Form<T = FormValues>(props: FormProps<T>) {
       transform={transform ?? visitTransform}
       onSuccess={async (page: unknown) => {
         const result = await onSuccess?.(page)
+        if (props.saveBar) setTransportSaves((n) => n + 1)
         if (resetOnSuccess)
           setTransportReset((current) => ({
             version: current.version + 1,
@@ -193,17 +199,30 @@ export function Form<T = FormValues>(props: FormProps<T>) {
       disableWhileProcessing={disableWhileProcessing ?? true}
     >
       {(slot: RouterFormState) => (
-        <FormBody {...props} action={route.url} method={verb} transport={slot} transportReset={transportReset} />
+        <FormBody
+          {...props}
+          action={route.url}
+          method={verb}
+          transport={slot}
+          transportSaves={transportSaves}
+          transportReset={transportReset}
+        />
       )}
     </Owner>
   )
 }
 
 function FormBody<T>(
-  props: FormProps<T> & { transport?: RouterFormState; transportReset?: { version: number; names: string[] | null } },
+  props: FormProps<T> & {
+    transport?: RouterFormState
+    transportSaves?: number
+    transportReset?: { version: number; names: string[] | null }
+  },
 ) {
   const {
     autosave,
+    saveBar,
+    transportSaves,
     headers,
     transport: slot,
     transportReset,
@@ -255,6 +274,7 @@ function FormBody<T>(
   const formRef = React.useRef<HTMLFormElement>(null)
   const busy = React.useRef(false)
   const pendingFocus = React.useRef(false)
+  const [saves, setSaves] = React.useState(0)
   const [submitting, setSubmitting] = React.useState(false)
   const [status, setStatus] = React.useState<FormStatus>("idle")
   const [progress, setProgress] = React.useState<number | null>(null)
@@ -394,6 +414,7 @@ function FormBody<T>(
 
   const finishWithSuccess = (result: unknown) => {
     setStatus("success")
+    if (saveBar) setSaves((n) => n + 1)
     if (resetOnSuccess) {
       setReset((r) => ({ version: r.version + 1, names: Array.isArray(resetOnSuccess) ? resetOnSuccess : null }))
     }
@@ -567,7 +588,18 @@ function FormBody<T>(
       {csrf && !SAFE_METHODS.includes(method) && token ? <input type="hidden" name="_token" value={token} /> : null}
       {spoof ? <input type="hidden" name="_method" value={method.toUpperCase()} /> : null}
       {summary ? <ErrorSummary title={summaryTitle} /> : <ErrorSummary errors={null} title={summaryTitle} />}
-      {children}
+      {saveBar ? (
+        <FormSaveBar
+          options={saveBar === true ? {} : typeof saveBar === "string" ? { layout: saveBar } : saveBar}
+          saves={transportSaves ?? saves}
+          resetOnSuccess={resetOnSuccess}
+          native={!slot && !router?.submit && !onSubmit}
+        >
+          {children}
+        </FormSaveBar>
+      ) : (
+        children
+      )}
       {draft && (
         <FormAutosave
           key={JSON.stringify([target.url, draftMethod])}

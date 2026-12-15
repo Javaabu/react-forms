@@ -3,6 +3,12 @@
  * placeholders use Laravel's `:name` style so translations can be copied across.
  */
 export const en = {
+  save_action: "Save",
+  save_discard: "Discard",
+  save_title: "Unsaved changes",
+  save_changed: ":field changed",
+  save_to: ":field changes to :value",
+  save_cleared: ":field is cleared",
   autosave_idle: "No unsaved changes",
   autosave_saving: "Saving…",
   autosave_saved: "Saved",

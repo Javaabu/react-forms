@@ -51,7 +51,7 @@ export function useDemoLocale() {
 }
 
 /** The same forms on every example page; only the adapter around them changes. */
-export function Demo({ title, actions }: { title: string; actions?: React.ReactNode }) {
+export function Demo({ title, saveBar }: { title: string; saveBar?: boolean }) {
   const { rtl, toggle } = useDemoLocale()
   return (
     <main className="mx-auto max-w-4xl gap-8 p-6 grid">
@@ -68,6 +68,7 @@ export function Demo({ title, actions }: { title: string; actions?: React.ReactN
 
       <Forms.Card title="Edit article">
         <Forms.Form
+          saveBar={saveBar}
           method="PATCH"
           action="/articles/1"
           autosave={{
@@ -117,7 +118,7 @@ export function Demo({ title, actions }: { title: string; actions?: React.ReactN
           <Forms.File name="attachment" />
           <Forms.Image name="cover" width={800} height={450} />
           <Forms.Text name="company_name" inline label="Inline label" />
-          {actions ?? <Forms.Submit>Save</Forms.Submit>}
+          {!saveBar && <Forms.Submit>Save</Forms.Submit>}
         </Forms.Form>
       </Forms.Card>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { HtmlSaveBar } from "./save-bar"
 import { HtmlRepeatingGroup } from "./repeating-group"
 
 import * as React from "react"
@@ -1067,6 +1068,7 @@ export const html = defineAdapter({
     RequiredMarker,
     HelpText,
     FieldErrors,
+    SaveBar: HtmlSaveBar,
     AutosaveIndicator,
     ErrorSummary,
     Input,

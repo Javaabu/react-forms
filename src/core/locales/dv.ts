@@ -2,6 +2,12 @@ import type { FormsMessages } from "./en"
 
 /** Dhivehi strings. The first group is javaabu/forms `lang/dv/strings.php`. */
 export const dv: FormsMessages = {
+  save_action: "ސޭވްކުރޭ",
+  save_discard: "ބަދަލުތައް ދޫކޮށްލާ",
+  save_title: "ސޭވް ނުކުރާ ބަދަލުތައް",
+  save_changed: ":field ބަދަލުވެއްޖެ",
+  save_to: ":field ބަދަލުވަނީ :value އަށް",
+  save_cleared: ":field ފޮހެލެވޭ",
   autosave_idle: "ސޭވްނުކުރެވި ހުރި ބަދަލެއް ނެތް",
   autosave_saving: "ސޭވްކުރަނީ…",
   autosave_saved: "ސޭވްކުރެވިއްޖެ",

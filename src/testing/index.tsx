@@ -187,6 +187,24 @@ export function adapterConformance(
       },
     },
     {
+      name: "Form save bar tracks changes and discards edits",
+      run: async () => {
+        mount(
+          <Form saveBar={{ saveLabel: "Save edits", discardLabel: "Undo edits" }} model={{ title: "Original" }}>
+            <Text name="title" />
+          </Form>,
+        )
+        const input = screen.getByLabelText("Title") as HTMLInputElement
+        const save = screen.getByRole("button", { name: "Save edits" }) as HTMLButtonElement
+        check(save.disabled, "pristine forms cannot be saved")
+        fireEvent.change(input, { target: { value: "ސުރުޚީ" } })
+        await waitFor(() => check(!save.disabled, "save should enable"))
+        fireEvent.click(screen.getByRole("button", { name: "Undo edits" }))
+        await waitFor(() => equal(input.value, "Original", "discard"))
+        await waitFor(() => check(save.disabled, "discard should disable save"))
+      },
+    },
+    {
       name: "Form autosave displays a status and retries without submitting",
       run: async () => {
         let attempts = 0

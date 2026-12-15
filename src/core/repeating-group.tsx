@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Model, OldInput, getBoundValue, useBindTarget, useOldInput, type ModelProp } from "./binding"
 import { FieldScopeContext, scopedName, type FieldScope } from "./field-scope"
+import { useSaveValue, useSaveReader } from "./save-values"
 import { useFormState, useResetVersion } from "./form-context"
 import { bracketsToDots } from "../support/str"
 
@@ -117,9 +118,10 @@ export function useRepeatingGroup<T extends object = Record<string, unknown>>({
   const bound = getBoundValue(useBindTarget(model), name)
   const old = useOldInput()
   const initial = Array.isArray(bound) ? bound : defaultValue
-  const previous = old.hasKey(name) ? old.get(name) : undefined
-  const source = Array.isArray(previous) ? previous : initial
   const reset = useResetVersion(name)
+  const groupKey = "group:" + fullName
+  const previous = useSaveValue(groupKey, reset, old.hasKey(name) ? old.get(name) : undefined)
+  const source = Array.isArray(previous) ? previous : initial
   const sequence = React.useRef(0)
   const create = () => (typeof defaultItem === "function" ? (defaultItem as () => T)() : (defaultItem ?? {}))
   const signature = JSON.stringify([reset, initial, previous])
@@ -137,6 +139,7 @@ export function useRepeatingGroup<T extends object = Record<string, unknown>>({
   const [state, setState] = React.useState(() => seed(0))
   if (signature !== state.signature) setState(seed(state.generation + 1))
   const { rows } = state
+  useSaveReader(groupKey, () => rows.map((item) => snapshot(item, true)))
   const canAdd = !disabled && rows.length < max
   const canRemove = !disabled && rows.length > min
   const canDuplicate = duplicatable && canAdd

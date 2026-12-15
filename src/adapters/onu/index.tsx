@@ -12,6 +12,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   ActionMenu,
+  SaveBar,
   AutosaveIndicator,
   Button,
   ButtonGroup,
@@ -622,6 +623,28 @@ export const onu = defineAdapter({
   components: {
     RepeatingGroup: OnuRepeatingGroup,
     Form: OnuFormLayout,
+    SaveBar: function OnuSaveBar({ children, disabled, changes, layout = "responsive", ...props }) {
+      const bar = <SaveBar {...props} layout={layout} changes={changes} dirty={!disabled && changes.length > 0} />
+      if (layout === "floating" || layout === "bottom")
+        return (
+          <>
+            {children}
+            {bar}
+          </>
+        )
+      return (
+        <div
+          className={
+            layout === "side"
+              ? "grid gap-6 grid-cols-[minmax(0,1fr)_18rem] items-start"
+              : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start"
+          }
+        >
+          <div className="grid min-w-0 gap-6">{children}</div>
+          {bar}
+        </div>
+      )
+    },
     AutosaveIndicator,
     Field: OnuField,
     Label: OnuLabel,

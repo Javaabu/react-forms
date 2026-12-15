@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useSaveReader, useSaveValue } from "../core/save-values"
 import type { ModelProp } from "../core/binding"
 import { FieldScopeContext, scopedId, scopedName, useScopedFieldName } from "../core/field-scope"
 import { useFieldErrors, useFormState, useResetVersion } from "../core/form-context"
@@ -207,6 +208,8 @@ export function splitFieldProps<P extends FieldProps>(props: P) {
 }
 
 export interface FieldStateOptions<T> {
+  /** Distinguishes checkboxes and radios with the same name. */
+  choice?: string
   /** The user's controlled value; `undefined` when uncontrolled. */
   controlled?: T
   /** Changes when the starting value changes (the model loaded later). Default: `initial`. */
@@ -217,7 +220,10 @@ export function useFieldState<T>(name: string, initial: T, options: FieldStateOp
   const form = useFormState()
   const resetVersion = useResetVersion(name)
   const submittedName = useScopedFieldName(name)
-  const [own, setOwn] = useSyncedState(initial, `${String(options.key ?? JSON.stringify(initial))}:${resetVersion}`)
+  const key = JSON.stringify([submittedName, options.choice])
+  const start = useSaveValue(key, resetVersion, initial)
+  const [own, setOwn] = useSyncedState(start, `${String(options.key ?? JSON.stringify(initial))}:${resetVersion}`)
+  useSaveReader(key, () => own)
   const set = React.useCallback(
     (next: T) => {
       setOwn(next)

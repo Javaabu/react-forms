@@ -157,6 +157,31 @@ export interface FieldErrorsSlotProps {
   className?: string
 }
 
+export interface FormSaveBarOptions {
+  layout?: "responsive" | "side" | "bottom" | "floating"
+  title?: React.ReactNode
+  saveLabel?: React.ReactNode
+  discardLabel?: React.ReactNode
+  successMessage?: React.ReactNode
+  errorMessage?: React.ReactNode
+  guard?: boolean
+  forceVisible?: boolean
+  target?: React.RefObject<HTMLElement | null>
+  /** Override the display label for a submitted name. */
+  labels?: Record<string, string>
+  /** Restore values owned by the application. */
+  onDiscard?: () => void
+}
+
+export interface SaveBarSlotProps extends Omit<FormSaveBarOptions, "labels"> {
+  children: React.ReactNode
+  changes: { key: string; field: string; value?: string; description?: string }[]
+  saving: boolean
+  disabled: boolean
+  status: "idle" | "success" | "error"
+  onDiscard: () => void
+}
+
 export interface AutosaveIndicatorSlotProps {
   status: "idle" | "saving" | "saved" | "error"
   lastSavedAt: number | null
@@ -546,6 +571,7 @@ export interface FormsComponents {
   RequiredMarker: React.ComponentType<RequiredMarkerSlotProps>
   HelpText: React.ComponentType<HelpTextSlotProps>
   FieldErrors: React.ComponentType<FieldErrorsSlotProps>
+  SaveBar: React.ComponentType<SaveBarSlotProps>
   AutosaveIndicator: React.ComponentType<AutosaveIndicatorSlotProps>
   ErrorSummary: React.ComponentType<ErrorSummarySlotProps>
 

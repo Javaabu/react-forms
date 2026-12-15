@@ -69,7 +69,11 @@ export function Checkbox(props: CheckboxProps) {
   const id = choiceId(scopedName(scope, field.name), value, scopedId(scope, field.id))
   const f = useField({ ...field, controlId: id, labelInControl: !field.inline })
   const initial = useInitialChecked(field.name, field.model, value, field.default)
-  const [current, setCurrent] = useFieldState(field.name, initial, { controlled: checked, key: String(initial) })
+  const [current, setCurrent] = useFieldState(field.name, initial, {
+    choice: submitted,
+    controlled: checked,
+    key: String(initial),
+  })
 
   usePublishField({
     id,
@@ -160,7 +164,11 @@ export function Radio(props: RadioProps) {
   const id = choiceId(`${scopedName(scope, field.name)}[]`, value, scopedId(scope, field.id))
   const f = useField({ ...field, controlId: id, labelInControl: !field.inline })
   const initial = useInitialChecked(field.name, field.model, value, field.default, true)
-  const [current, setCurrent] = useFieldState(field.name, initial, { controlled: checked, key: String(initial) })
+  const [current, setCurrent] = useFieldState(field.name, initial, {
+    choice: submitted,
+    controlled: checked,
+    key: String(initial),
+  })
 
   // A radio only reports its own selection; the others of its group (same name, same form) unselect themselves.
   const selectInGroup = useRadioGroup(f.control.name, submitted, () => setCurrent(false))

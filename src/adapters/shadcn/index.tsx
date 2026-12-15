@@ -258,6 +258,7 @@ export function createShadcnAdapter(c: ShadcnComponents, options: ShadcnAdapterO
   // The shared collection layout renders actions with this adapter’s Button slot.
   if (c.Button) {
     components.RepeatingGroup = Fallback.RepeatingGroup
+    components.SaveBar = Fallback.SaveBar
     components.AutosaveIndicator = Fallback.AutosaveIndicator
   }
 

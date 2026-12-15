@@ -42,6 +42,7 @@ Every module is marked `"use client"`. Builds: ESM (`.js`), CommonJS (`.cjs`) an
 | `useFormsServices()` | `confirm()` and `notify()` of the adapter |
 | `useFormsTranslation()` | `t(key, replace)`, `translate(text)`, `locale`, `direction` |
 | `useFormState()` | The surrounding form's `processing`, `status`, `progress`, `errors`, `message`, `setErrors()`, `clearErrors()`, or `null` |
+| `FormSaveBarOptions`, `SaveBarSlotProps` | [Save bar](./basic-usage/forms-and-buttons#save-bar) options and adapter slot |
 | `useFormAutosave({ fields?, onSave, delay?, enabled? })`, `FormAutosaveOptions`, `AutosaveIndicatorSlotProps` | [Save selected draft fields](./basic-usage/forms-and-buttons#autosave) and return `status`, `lastSavedAt` and `onRetry` |
 | `useFormStatus()` | `processing`, `status`, `progress`, `errors` (safe outside a form) |
 | `useFieldErrors(name, bag?)` | A field's error messages |

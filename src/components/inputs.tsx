@@ -100,6 +100,7 @@ function TextLikeField(props: InputProps) {
       name: field.name,
       kind: "value",
       value: current,
+      sensitive: type === "password",
       disabled: f.disabled,
       label: f.labelText,
     },

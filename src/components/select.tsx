@@ -252,6 +252,7 @@ function SelectField({ select2, ...props }: Select2Props & { select2: boolean })
     name: field.name,
     kind: "value",
     value: multiple ? selected : (selected[0] ?? ""),
+    display: selected.map((value) => options.find((option) => option.value === value)?.label ?? value).join(", "),
     disabled,
     label: f.labelText,
   })
