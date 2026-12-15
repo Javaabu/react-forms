@@ -17,6 +17,7 @@ export {
   type FormsSettings,
 } from "./core/provider"
 export * from "./core/adapter"
+export * from "./core/unsaved-changes-guard"
 export { useFormsTranslation, STRINGS_PREFIX, type FormsMessageKey } from "./core/strings"
 export { en, dv, type FormsMessages } from "./core/locales"
 export { thaanaKeyDown, toThaana, THAANA_KEYMAP } from "./core/thaana"

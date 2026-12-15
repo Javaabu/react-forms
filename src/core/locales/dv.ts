@@ -2,6 +2,10 @@ import type { FormsMessages } from "./en"
 
 /** Dhivehi strings. The first group is javaabu/forms `lang/dv/strings.php`. */
 export const dv: FormsMessages = {
+  leave_title: "މި ސަފްހާއިން ދާން ބޭނުންތަ؟",
+  leave_message: "ސޭވް ނުކުރާ ބަދަލުތައް އެބަހުއްޓެވެ. ދާން ބޭނުންތަ؟",
+  leave_action: "ދާ",
+  leave_stay: "ސަފްހާގައި ހުންނާ",
   save_action: "ސޭވްކުރޭ",
   save_discard: "ބަދަލުތައް ދޫކޮށްލާ",
   save_title: "ސޭވް ނުކުރާ ބަދަލުތައް",

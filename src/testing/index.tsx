@@ -187,6 +187,42 @@ export function adapterConformance(
       },
     },
     {
+      name: "Form guard protects edits without rendering a save bar",
+      run: async () => {
+        let visits = 0
+        const canUnload = () => window.dispatchEvent(new Event("beforeunload", { cancelable: true }))
+        mount(
+          <>
+            <Form guard>
+              <Text name="title" />
+            </Form>
+            <a
+              href="/articles"
+              onClick={(event) => {
+                event.preventDefault()
+                visits++
+              }}
+            >
+              Articles
+            </a>
+          </>,
+        )
+        check(canUnload(), "a clean form should allow navigation")
+        fireEvent.change(screen.getByLabelText("Title"), { target: { value: "ސުރުޚީ" } })
+        await waitFor(() => check(!canUnload(), "edits should block unload"))
+        check(!document.querySelector('[data-slot="save-bar"]'), "guard should work alone")
+        const link = screen.getByText("Articles")
+        fireEvent.click(link)
+        await screen.findByRole("alertdialog")
+        fireEvent.click(screen.getByRole("button", { name: "Stay on page" }))
+        equal(visits, 0, "stay cancels the visit")
+        fireEvent.click(link)
+        fireEvent.click(await screen.findByRole("button", { name: "Leave" }))
+        await waitFor(() => equal(visits, 1, "leave replays only once"))
+        await waitFor(() => check(!canUnload(), "a cancelled visit must leave protection active"))
+      },
+    },
+    {
       name: "Form save bar tracks changes and discards edits",
       run: async () => {
         mount(

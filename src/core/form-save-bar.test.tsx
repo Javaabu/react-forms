@@ -187,3 +187,30 @@ it("restores the saved repeating rows after removing one", async () => {
   expect(screen.getByDisplayValue("Second")).toBeInTheDocument()
   await waitFor(() => expect(save()).toBeDisabled())
 })
+
+it("confirms a link once across multiple dirty forms and re-arms after a cancelled visit", async () => {
+  const visit = vi.fn((event: React.MouseEvent) => event.preventDefault())
+  render(
+    <>
+      <Form guard>
+        <Text name="first" />
+      </Form>
+      <Form saveBar>
+        <Text name="second" />
+      </Form>
+      <a href="/list" onClick={visit}>
+        All records
+      </a>
+    </>,
+  )
+  fireEvent.change(screen.getByLabelText("First"), { target: { value: "a" } })
+  fireEvent.change(screen.getByLabelText("Second"), { target: { value: "b" } })
+  await waitFor(() => expect(save()).toBeEnabled())
+  const link = screen.getByText("All records")
+  fireEvent.click(link)
+  expect(screen.getAllByRole("alertdialog")).toHaveLength(1)
+  fireEvent.click(screen.getByText("Leave"))
+  await waitFor(() => expect(visit).toHaveBeenCalledOnce())
+  fireEvent.click(link)
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+})

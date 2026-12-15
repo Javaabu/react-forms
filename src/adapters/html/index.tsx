@@ -1,5 +1,6 @@
 "use client"
 
+import { HtmlUnsavedChangesDialog } from "./unsaved-changes-dialog"
 import { HtmlSaveBar } from "./save-bar"
 import { HtmlRepeatingGroup } from "./repeating-group"
 
@@ -1068,6 +1069,7 @@ export const html = defineAdapter({
     RequiredMarker,
     HelpText,
     FieldErrors,
+    UnsavedChangesDialog: HtmlUnsavedChangesDialog,
     SaveBar: HtmlSaveBar,
     AutosaveIndicator,
     ErrorSummary,

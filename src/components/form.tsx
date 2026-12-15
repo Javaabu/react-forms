@@ -61,9 +61,11 @@ export interface FormProps<T = FormValues>
    * function (`update`, called with `model`). The route's method is used unless `method` is set.
    */
   action?: FormAction
-  /** Save selected draft fields independently of submission and display the adapter's indicator. */
   /** Show save and discard actions for edits, or a floating submit button. */
   saveBar?: boolean | FormSaveBarOptions["layout"] | FormSaveBarOptions
+  /** Warn before leaving with unsaved edits. Defaults to the save bar's guard setting. */
+  guard?: boolean
+  /** Save selected draft fields independently of submission and display the adapter's indicator. */
   autosave?: boolean | FormAutosaveOptions
   /** HTTP method. `PUT`, `PATCH` and `DELETE` are sent as `POST` with a `_method` field. Default: the route's, else `POST`. */
   method?: string
@@ -144,6 +146,7 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     disableWhileProcessing,
     autosave: _autosave,
     saveBar: _saveBar,
+    guard: _guard,
     old: _old,
     csrf: _csrf,
     processing: _processing,
@@ -183,7 +186,7 @@ export function Form<T = FormValues>(props: FormProps<T>) {
       transform={transform ?? visitTransform}
       onSuccess={async (page: unknown) => {
         const result = await onSuccess?.(page)
-        if (props.saveBar) setTransportSaves((n) => n + 1)
+        if (props.saveBar || props.guard) setTransportSaves((n) => n + 1)
         if (resetOnSuccess)
           setTransportReset((current) => ({
             version: current.version + 1,
@@ -222,6 +225,7 @@ function FormBody<T>(
   const {
     autosave,
     saveBar,
+    guard,
     transportSaves,
     headers,
     transport: slot,
@@ -414,7 +418,7 @@ function FormBody<T>(
 
   const finishWithSuccess = (result: unknown) => {
     setStatus("success")
-    if (saveBar) setSaves((n) => n + 1)
+    if (saveBar || guard) setSaves((n) => n + 1)
     if (resetOnSuccess) {
       setReset((r) => ({ version: r.version + 1, names: Array.isArray(resetOnSuccess) ? resetOnSuccess : null }))
     }
@@ -588,9 +592,11 @@ function FormBody<T>(
       {csrf && !SAFE_METHODS.includes(method) && token ? <input type="hidden" name="_token" value={token} /> : null}
       {spoof ? <input type="hidden" name="_method" value={method.toUpperCase()} /> : null}
       {summary ? <ErrorSummary title={summaryTitle} /> : <ErrorSummary errors={null} title={summaryTitle} />}
-      {saveBar ? (
+      {saveBar || guard ? (
         <FormSaveBar
-          options={saveBar === true ? {} : typeof saveBar === "string" ? { layout: saveBar } : saveBar}
+          showBar={!!saveBar}
+          guard={guard}
+          options={typeof saveBar === "string" ? { layout: saveBar } : typeof saveBar === "object" ? saveBar : {}}
           saves={transportSaves ?? saves}
           resetOnSuccess={resetOnSuccess}
           native={!slot && !router?.submit && !onSubmit}

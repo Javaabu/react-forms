@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { nameToLabel } from "../support/str"
+import { useUnsavedChangesGuard } from "./unsaved-changes-guard"
 import type { FormSaveBarOptions, SaveBarSlotProps } from "./adapter"
 import { FormStateProvider, useFormState } from "./form-context"
 import { useUi } from "./provider"
@@ -117,16 +118,18 @@ function describe(
 
 interface Props {
   children: React.ReactNode
+  showBar: boolean
+  guard?: boolean
   options: FormSaveBarOptions
   saves: number
   resetOnSuccess?: boolean | string[]
   native: boolean
 }
 
-function useFormSaveBar({ options, saves, resetOnSuccess, native }: Omit<Props, "children">) {
+function useFormSaveBar({ guard, options, saves, resetOnSuccess, native }: Omit<Props, "children">) {
   const state = useFormState()!
   const { formRef, processing, disabled, status, resetVersion, setErrors } = state
-  const { labels, onDiscard, ...props } = options
+  const { labels, onDiscard, guard: barGuard, ...props } = options
   const { t, translate } = useFormsTranslation()
   const [readers] = React.useState(() => new Map<string, () => unknown>())
   const saved = React.useRef<Snapshot | null>(null)
@@ -214,18 +217,22 @@ function useFormSaveBar({ options, saves, resetOnSuccess, native }: Omit<Props, 
       if (el instanceof HTMLInputElement && el.type === "file") saved.current.fields.delete(el.name)
     }
     HTMLFormElement.prototype.reset.call(form)
+    setChanges([])
     setDismissed(true)
     saved.current.restoreNative()
     setErrors(null)
     onDiscard?.()
   }
 
+  const { dialog } = useUnsavedChangesGuard(
+    (guard ?? barGuard ?? true) && dirty && !disabled && !processing && !leaving,
+  )
   return {
+    dialog,
     context,
     formState,
     bar: {
       ...props,
-      guard: props.guard !== false && !leaving,
       changes,
       saving: processing,
       disabled: disabled && !processing,
@@ -237,12 +244,12 @@ function useFormSaveBar({ options, saves, resetOnSuccess, native }: Omit<Props, 
 
 export function FormSaveBar({ children, ...options }: Props) {
   const { SaveBar } = useUi()
-  const { context, formState, bar } = useFormSaveBar(options)
+  const { context, formState, bar, dialog } = useFormSaveBar(options)
+  const fields = <FormStateProvider value={formState}>{children}</FormStateProvider>
   return (
     <SaveValuesContext.Provider value={context}>
-      <SaveBar {...bar}>
-        <FormStateProvider value={formState}>{children}</FormStateProvider>
-      </SaveBar>
+      {options.showBar ? <SaveBar {...bar}>{fields}</SaveBar> : fields}
+      {dialog}
     </SaveValuesContext.Provider>
   )
 }

@@ -173,7 +173,15 @@ export interface FormSaveBarOptions {
   onDiscard?: () => void
 }
 
-export interface SaveBarSlotProps extends Omit<FormSaveBarOptions, "labels"> {
+export interface UnsavedChangesDialogSlotProps {
+  open: boolean
+  onStay: () => void
+  onLeave: () => void
+  title?: React.ReactNode
+  message?: React.ReactNode
+}
+
+export interface SaveBarSlotProps extends Omit<FormSaveBarOptions, "labels" | "guard"> {
   children: React.ReactNode
   changes: { key: string; field: string; value?: string; description?: string }[]
   saving: boolean
@@ -571,6 +579,7 @@ export interface FormsComponents {
   RequiredMarker: React.ComponentType<RequiredMarkerSlotProps>
   HelpText: React.ComponentType<HelpTextSlotProps>
   FieldErrors: React.ComponentType<FieldErrorsSlotProps>
+  UnsavedChangesDialog: React.ComponentType<UnsavedChangesDialogSlotProps>
   SaveBar: React.ComponentType<SaveBarSlotProps>
   AutosaveIndicator: React.ComponentType<AutosaveIndicatorSlotProps>
   ErrorSummary: React.ComponentType<ErrorSummarySlotProps>

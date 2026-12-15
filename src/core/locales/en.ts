@@ -3,6 +3,10 @@
  * placeholders use Laravel's `:name` style so translations can be copied across.
  */
 export const en = {
+  leave_title: "Leave this page?",
+  leave_message: "You have unsaved changes. Leave anyway?",
+  leave_action: "Leave",
+  leave_stay: "Stay on page",
   save_action: "Save",
   save_discard: "Discard",
   save_title: "Unsaved changes",

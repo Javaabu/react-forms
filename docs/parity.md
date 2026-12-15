@@ -14,6 +14,7 @@ sidebar_position: 1.6
 | React | Blade | Status | Notes |
 | --- | --- | --- | --- |
 | `Form` | `form` | ✅ | `model`, `method` (spoofed), `files`, `action`, `summary`, `summaryTitle`, `focusOnError`, `errorBag`. React's submission props are ⚛️ (below). |
+| `Form guard`, `useUnsavedChangesGuard` | — | ⚛️ | [Unsaved changes](./basic-usage/unsaved-changes-guard) |
 | `Form saveBar` | — | ⚛️ | [Save bar](./basic-usage/forms-and-buttons#save-bar) for change tracking, submission and discard. |
 | `Form autosave`, `useFormAutosave` | — | ⚛️ | [Autosave](./basic-usage/forms-and-buttons#autosave) to the form action or an override. |
 | `RepeatingGroup`, `useRepeatingGroup`, `useScopedFieldName` | — | ⚛️ | [Scoped collections](./basic-usage/repeating-groups) with nested names, old input, duplication, reordering, limits, disclosure and reset. |

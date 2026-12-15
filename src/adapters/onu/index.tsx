@@ -13,6 +13,7 @@ import {
   AccordionTrigger,
   ActionMenu,
   SaveBar,
+  UnsavedChangesDialog,
   AutosaveIndicator,
   Button,
   ButtonGroup,
@@ -623,6 +624,7 @@ export const onu = defineAdapter({
   components: {
     RepeatingGroup: OnuRepeatingGroup,
     Form: OnuFormLayout,
+    UnsavedChangesDialog,
     SaveBar: function OnuSaveBar({ children, disabled, changes, layout = "responsive", ...props }) {
       const bar = <SaveBar {...props} layout={layout} changes={changes} dirty={!disabled && changes.length > 0} />
       if (layout === "floating" || layout === "bottom")

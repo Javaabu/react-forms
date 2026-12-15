@@ -82,6 +82,7 @@ While a client-side submit runs, the form’s fields are disabled (`disableWhile
 | `focusOnError` | `boolean` | `true` | Focus the first invalid field when errors arrive. |
 | `disabled` | `boolean` | `false` | Disable every field. |
 | `disableWhileProcessing` | `boolean` | `true` | Disable the fields while submitting. |
+| `guard` | `boolean` | follows `saveBar` | [Warn before leaving with unsaved edits](./unsaved-changes-guard). |
 | `saveBar` | `boolean`, layout or `FormSaveBarOptions` | `false` | [Save and discard edits](#save-bar). |
 | `processing` | `boolean` | | Mark the form as processing yourself. |
 | `onSubmit` | `(values, event) => unknown` | | Submit with your own code. |
@@ -161,7 +162,7 @@ Onu shows a side panel on desktop and a bottom bar on phones. Choose `saveBar="s
 </Form>
 ```
 
-Options also include `title`, `discardLabel`, `errorMessage` and `guard`. Set `guard: false` to opt out of the leave warning. Onu handles in-app navigation and browser unload. The HTML and shadcn adapters warn on browser unload and use the shared HTML layout with utility classes. Passwords and file inputs show only that the field changed. Static select options use their labels.
+Options also include `title`, `discardLabel`, `errorMessage` and `guard`. Set `guard: false` to opt out of the leave warning. All adapters share the same [navigation guard](./unsaved-changes-guard). Passwords and file inputs show only that the field changed. Static select options use their labels.
 
 ## Autosave
 

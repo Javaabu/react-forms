@@ -144,6 +144,8 @@ Without test globals, pass the functions: `testAdapter(myUi, { describe, it })`.
 
 ### Onu form state
 
+React Forms handles navigation. Implement the controlled `UnsavedChangesDialog` slot with `open`, `title`, `message`, `onStay` and `onLeave`. Escape should call `onStay`.
+
 Use the react-forms `Form` for validation, focus and processing. The Onu adapter renders a layout inside the native or Inertia form. Use `<Form saveBar>` for automatic change tracking and Save/Discard actions through the `SaveBar` slot. For custom Onu components, pass `useFieldErrors(name)` to `FormField error` and `useFormStatus().processing` to `SubmitButton processing` or `SaveBar saving`. Set `summary` on the react-forms form to list errors above the fields. Set `disableWhileProcessing={false}` to keep fields editable during submission.
 
 ## Collection ownership

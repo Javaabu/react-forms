@@ -11,7 +11,6 @@ export function HtmlSaveBar({
   changes,
   saving,
   disabled,
-  guard,
   target,
   forceVisible,
   status,
@@ -27,15 +26,6 @@ export function HtmlSaveBar({
   const dirty = changes.length > 0
   const anchor = React.useRef<HTMLSpanElement>(null)
   const [floating, setFloating] = React.useState(false)
-  React.useEffect(() => {
-    if (!dirty || saving || !guard) return
-    function warn(event: BeforeUnloadEvent) {
-      event.preventDefault()
-      event.returnValue = true
-    }
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [dirty, saving, guard])
   React.useEffect(() => {
     if (layout !== "floating" || forceVisible || typeof IntersectionObserver === "undefined") return
     const button =
