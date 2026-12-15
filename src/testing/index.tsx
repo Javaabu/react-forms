@@ -187,6 +187,34 @@ export function adapterConformance(
       },
     },
     {
+      name: "Form autosave displays a status and retries without submitting",
+      run: async () => {
+        let attempts = 0
+        let submitted = false
+        mount(
+          <Form
+            onSubmit={() => {
+              submitted = true
+            }}
+            autosave={{
+              fields: ["title"],
+              delay: 0,
+              onSave: () => {
+                if (++attempts === 1) throw new Error("offline")
+              },
+            }}
+          >
+            <Text name="title" />
+          </Form>,
+        )
+        screen.getByRole("status")
+        fireEvent.change(screen.getByLabelText("Title"), { target: { value: "ސުރުޚީ" } })
+        fireEvent.click(await screen.findByRole("button"))
+        await waitFor(() => equal(attempts, 2, "retry"))
+        check(!submitted, "retry must not submit the form")
+      },
+    },
+    {
       name: "ErrorSummary lists the errors and focuses the field",
       run: async () => {
         mount(

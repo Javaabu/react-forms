@@ -27,7 +27,7 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/form
 - [Introduction](docs/intro.md): what the package does
 - [Requirements](docs/requirements.md): versions and optional peers
 - [Installation and setup](docs/installation-and-setup.md): installing, the `<script>` tag build, adapters, FormsProvider, Laravel and Inertia setup
-- [Forms and buttons](docs/basic-usage/forms-and-buttons.md): Form, method spoofing, CSRF, submit modes, buttons
+- [Forms and buttons](docs/basic-usage/forms-and-buttons.md): Form, method spoofing, CSRF, submit modes, Form autosave and useFormAutosave, buttons
 - [Repeating groups](docs/basic-usage/repeating-groups.md) — scoped names, nested rows, copying, reordering and reset
 - [Model binding](docs/basic-usage/model-binding.md): value precedence, Model, old input, checkboxes, selects, dates
 - [Inputs and textarea](docs/basic-usage/inputs-and-textarea.md): Text, Email, Password, Number, Tel, Url, Hidden, Textarea, shared field props

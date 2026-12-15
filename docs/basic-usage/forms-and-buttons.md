@@ -127,3 +127,36 @@ import { Button, ButtonGroup, LinkButton, Submit } from "@javaabu/forms"
 # Accessibility
 
 While loading, `Submit` is disabled and marked busy (`aria-busy` in the HTML and shadcn adapters). Labels are tied to their controls, and errors are linked with `aria-describedby`. When errors arrive, the first invalid field takes focus.
+
+## Autosave
+
+Add `autosave` to an edit form to save to its existing action and method after one second without edits. The adapter displays the save status below the children. Onu shows relative timestamps and Retry.
+
+```tsx
+<Form key={article.id} model={article} action={update} autosave>
+  <Text name="title" />
+  <Textarea name="body" />
+  <Submit>Save</Submit>
+</Form>
+```
+
+Each save runs the controller action. Use an update endpoint that can handle repeated requests. If the normal action creates a record, publishes content or sends notifications, give autosave a separate endpoint.
+
+```tsx
+<Form
+  key={article.id}
+  model={article}
+  action={publish}
+  autosave={{ action: saveDraft, fields: ["title", "body"], delay: 800 }}
+>
+  <Text name="title" />
+  <Textarea name="body" />
+  <Submit>Publish</Submit>
+</Form>
+```
+
+- `action` accepts the same URL, Wayfinder route or model-bound function as `Form`. A separate URL defaults to POST. A Wayfinder route supplies its method. Override either with `method`, for example `autosave={{ action: "/drafts/7", method: "patch" }}`.
+- Background saves use fetch with Laravel CSRF headers and POST with method spoofing for PUT and PATCH. Return a 2xx response on success. A failed request, including a 422, shows Retry. Autosave does not start an Inertia visit, run submit callbacks or change field validation errors.
+- By default the snapshot includes successful text-valued controls except password inputs and transport metadata. Files are skipped. Limit `fields` to exact submitted names, including brackets. Repeated names are preserved.
+- To supply storage yourself, set `onSave(data, signal)` instead of a route. It receives FormData without `_token` or `_method`. Reject its promise to show Retry. For custom placement, use `useFormAutosave({ onSave, fields, delay })` in a child instead of setting the prop.
+- The initial values establish the baseline. Writes run one at a time, keeping the latest edit. Reset, unmount, processing, disabling the form or setting `enabled: false` cancel queued saves and signal active requests to abort. Key the form by record.

@@ -22,6 +22,7 @@ function Page() {
         fields.
       </p>
       <Forms.Form
+        autosave
         model={user}
         action="/demo/users/1"
         method="PATCH"

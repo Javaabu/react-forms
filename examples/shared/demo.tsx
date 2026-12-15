@@ -70,6 +70,10 @@ export function Demo({ title, actions }: { title: string; actions?: React.ReactN
         <Forms.Form
           method="PATCH"
           action="/articles/1"
+          autosave={{
+            fields: ["title", "title_dv", "body"],
+            onSave: (data) => sessionStorage.setItem("article-draft", JSON.stringify([...data])),
+          }}
           model={article}
           files
           errors={{ slug: "The slug has already been taken." }}

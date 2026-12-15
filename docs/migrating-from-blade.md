@@ -5,6 +5,8 @@ sidebar_position: 1.5
 
 Attributes become camelCase props (`show-label` → `showLabel`, `:options="$x"` → `options={x}`). Boolean attributes stay boolean (`required` → `required`). Named slots become props of the same name in camelCase (`<x-slot:help>` → `help={…}`). The default slot becomes `children`.
 
+React adds [the Form autosave prop](./basic-usage/forms-and-buttons#autosave) to save edits to the existing action or a separate draft route.
+
 ## Components
 
 | Blade | React |

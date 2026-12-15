@@ -158,6 +158,40 @@ function readCookie(name: string): string | undefined {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined
 }
 
+function csrfHeaders(token: FormDataEntryValue | null): Record<string, string> {
+  if (typeof token === "string" && token) return { "X-CSRF-TOKEN": token }
+  const xsrf = readCookie("XSRF-TOKEN")
+  return xsrf ? { "X-XSRF-TOKEN": xsrf } : {}
+}
+
+/** A background write never starts a router visit or changes the submit state. */
+export async function saveDraft(
+  url: string,
+  method: HttpMethod,
+  data: FormData,
+  signal: AbortSignal,
+  token: string | null,
+  headers?: Record<string, string>,
+) {
+  if (method !== "post" && method !== "put" && method !== "patch") {
+    throw new Error("Autosave requires POST, PUT or PATCH")
+  }
+  if (isSpoofed(method)) data.set("_method", method.toUpperCase())
+  if (token) data.set("_token", token)
+  const response = await fetch(url, {
+    method: "POST",
+    body: data,
+    signal,
+    headers: {
+      Accept: "application/json",
+      "X-Requested-With": "XMLHttpRequest",
+      ...csrfHeaders(token),
+      ...headers,
+    },
+  })
+  if (!response.ok) throw new Error(`Autosave failed (${response.status})`)
+}
+
 /**
  * Submits with `XMLHttpRequest` (for upload progress) and reads Laravel's JSON
  * responses: a 422 shows the validation errors, a 2xx calls `onSuccess` with
@@ -171,12 +205,7 @@ export const fetchRouter: FormsRouter = {
     xhr.open(method === "get" ? "GET" : "POST", target)
     xhr.setRequestHeader("Accept", "application/json")
     xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest")
-    const token = data.get("_token")
-    if (typeof token === "string" && token) xhr.setRequestHeader("X-CSRF-TOKEN", token)
-    else {
-      const xsrf = readCookie("XSRF-TOKEN")
-      if (xsrf) xhr.setRequestHeader("X-XSRF-TOKEN", xsrf)
-    }
+    for (const [key, value] of Object.entries(csrfHeaders(data.get("_token")))) xhr.setRequestHeader(key, value)
     for (const [key, value] of Object.entries(options.headers ?? {})) xhr.setRequestHeader(key, value)
     xhr.withCredentials = true
     xhr.upload?.addEventListener("progress", (event) => {

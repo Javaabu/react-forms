@@ -3,6 +3,11 @@
  * placeholders use Laravel's `:name` style so translations can be copied across.
  */
 export const en = {
+  autosave_idle: "No unsaved changes",
+  autosave_saving: "Saving…",
+  autosave_saved: "Saved",
+  autosave_error: "Couldn’t save changes",
+  autosave_retry: "Retry",
   repeat_min: "Minimum :count",
   repeat_max: "Maximum :count",
   repeat_item: "Item :index",

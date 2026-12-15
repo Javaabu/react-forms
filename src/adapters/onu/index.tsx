@@ -12,6 +12,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   ActionMenu,
+  AutosaveIndicator,
   Button,
   ButtonGroup,
   Callout,
@@ -621,6 +622,7 @@ export const onu = defineAdapter({
   components: {
     RepeatingGroup: OnuRepeatingGroup,
     Form: OnuFormLayout,
+    AutosaveIndicator,
     Field: OnuField,
     Label: OnuLabel,
     RequiredMarker: OnuRequiredMarker,

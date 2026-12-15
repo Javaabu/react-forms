@@ -157,6 +157,12 @@ export interface FieldErrorsSlotProps {
   className?: string
 }
 
+export interface AutosaveIndicatorSlotProps {
+  status: "idle" | "saving" | "saved" | "error"
+  lastSavedAt: number | null
+  onRetry: () => void
+}
+
 export interface ErrorSummaryItem {
   /** The field name, in dot notation. */
   name: string
@@ -540,6 +546,7 @@ export interface FormsComponents {
   RequiredMarker: React.ComponentType<RequiredMarkerSlotProps>
   HelpText: React.ComponentType<HelpTextSlotProps>
   FieldErrors: React.ComponentType<FieldErrorsSlotProps>
+  AutosaveIndicator: React.ComponentType<AutosaveIndicatorSlotProps>
   ErrorSummary: React.ComponentType<ErrorSummarySlotProps>
 
   Input: React.ComponentType<InputSlotProps>

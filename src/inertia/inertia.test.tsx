@@ -36,6 +36,29 @@ function withInertia(ui: React.ReactElement) {
 }
 
 describe("the Inertia router", () => {
+  it("saves drafts through the Form prop without visiting the Inertia action", async () => {
+    const visit = vi.spyOn(router, "visit").mockImplementation(() => {})
+    const onSave = vi.fn()
+    try {
+      const { container } = withInertia(
+        <Form
+          action={{ url: "/articles/1", method: "patch" }}
+          components={onu.components}
+          autosave={{ fields: ["title"], delay: 0, onSave }}
+        >
+          <Text name="title" />
+        </Form>,
+      )
+      expect(container.querySelector("form")).not.toHaveAttribute("autosave")
+      fireEvent.input(screen.getByRole("textbox"), { target: { value: "ސުރުޚީ" } })
+      await screen.findByText("Saved just now")
+      expect([...onSave.mock.calls[0]![0]]).toEqual([["title", "ސުރުޚީ"]])
+      expect(visit).not.toHaveBeenCalled()
+    } finally {
+      visit.mockRestore()
+    }
+  })
+
   it("renders one Inertia form, binds the model and publishes slot state", async () => {
     function Status() {
       const context = useFormContext()

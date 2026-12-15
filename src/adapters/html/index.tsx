@@ -18,6 +18,7 @@ import {
   type DescriptionItemSlotProps,
   type DescriptionListSlotProps,
   type EmptyStateSlotProps,
+  type AutosaveIndicatorSlotProps,
   type ErrorSummarySlotProps,
   type FieldErrorsSlotProps,
   type FieldSlotProps,
@@ -159,6 +160,21 @@ function FieldErrors({ id, errors, className }: FieldErrorsSlotProps) {
       {errors.map((message, i) => (
         <p key={`${i}-${message}`}>{message}</p>
       ))}
+    </div>
+  )
+}
+
+function AutosaveIndicator({ status, onRetry }: AutosaveIndicatorSlotProps) {
+  const { t } = useFormsTranslation()
+  const ui = useUi()
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span role="status">{t(`autosave_${status}`)}</span>
+      {status === "error" && (
+        <ui.Button type="button" color="light" onClick={onRetry}>
+          {t("autosave_retry")}
+        </ui.Button>
+      )}
     </div>
   )
 }
@@ -1051,6 +1067,7 @@ export const html = defineAdapter({
     RequiredMarker,
     HelpText,
     FieldErrors,
+    AutosaveIndicator,
     ErrorSummary,
     Input,
     Textarea,

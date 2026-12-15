@@ -24,14 +24,22 @@ import {
   formDataToObject,
   isSpoofed,
   resolveAction,
+  saveDraft,
   type RouterFormState,
   type FormAction,
   type FormValues,
   type HttpMethod,
   type VisitOptions,
 } from "../core/router"
+import { useFormAutosave, type FormAutosaveOptions, type FormAutosaveWatchOptions } from "../core/use-form-autosave"
 import { useFormsTranslation } from "../core/strings"
 import { useField, type FieldProps } from "./field"
+
+function FormAutosave(options: FormAutosaveWatchOptions) {
+  const { AutosaveIndicator } = useUi()
+  const draft = useFormAutosave(options)
+  return <AutosaveIndicator {...draft} />
+}
 
 export type FormSubmitHandler<T> = (values: T, event: React.FormEvent<HTMLFormElement>) => unknown
 
@@ -52,6 +60,8 @@ export interface FormProps<T = FormValues>
    * function (`update`, called with `model`). The route's method is used unless `method` is set.
    */
   action?: FormAction
+  /** Save selected draft fields independently of submission and display the adapter's indicator. */
+  autosave?: boolean | FormAutosaveOptions
   /** HTTP method. `PUT`, `PATCH` and `DELETE` are sent as `POST` with a `_method` field. Default: the route's, else `POST`. */
   method?: string
   /** Model the fields inside are bound to. Also passed to an `action` route function. */
@@ -128,6 +138,7 @@ export function Form<T = FormValues>(props: FormProps<T>) {
     onError,
     resetOnSuccess,
     disableWhileProcessing,
+    autosave: _autosave,
     old: _old,
     csrf: _csrf,
     processing: _processing,
@@ -192,6 +203,8 @@ function FormBody<T>(
   props: FormProps<T> & { transport?: RouterFormState; transportReset?: { version: number; names: string[] | null } },
 ) {
   const {
+    autosave,
+    headers,
     transport: slot,
     transportReset,
     action,
@@ -514,6 +527,10 @@ function FormBody<T>(
     else formRef.current.removeAttribute("aria-busy")
   }, [transportOwned, processing, ariaBusy])
 
+  const draft = autosave === true ? {} : autosave && autosave.enabled !== false ? autosave : undefined
+  const target =
+    draft?.action === undefined || draft.onSave ? { url: resolved.url, method } : resolveAction(draft.action, model)
+  const draftMethod = (draft?.method?.toLowerCase() ?? target.method ?? "post") as HttpMethod
   const Scope = components?.Form ?? ui.Form
   let content: React.ReactNode = (
     <Scope
@@ -535,6 +552,25 @@ function FormBody<T>(
       {spoof ? <input type="hidden" name="_method" value={method.toUpperCase()} /> : null}
       {summary ? <ErrorSummary title={summaryTitle} /> : <ErrorSummary errors={null} title={summaryTitle} />}
       {children}
+      {draft && (
+        <FormAutosave
+          key={JSON.stringify([target.url, draftMethod])}
+          fields={draft.fields}
+          delay={draft.delay}
+          onSave={
+            draft.onSave ??
+            ((data, signal) =>
+              saveDraft(
+                target.url ?? window.location.href,
+                draftMethod,
+                data,
+                signal,
+                csrf ? token : null,
+                headers ?? visitOptions?.headers,
+              ))
+          }
+        />
+      )}
     </Scope>
   )
   if (!slot)
