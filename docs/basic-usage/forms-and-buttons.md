@@ -94,6 +94,8 @@ Other `<form>` attributes (`id`, `className`, `noValidate`, …) are passed to t
 
 # Buttons
 
+`<Submit />` shows the translated `forms::strings.submit` label (“Submit” in English and “ހުށަހަޅާ” in Dhivehi). Supply children to change the label. For an icon-only button, use `<Submit startIcon="check" aria-label="Save" />` or point `aria-labelledby` at visible text. Either attribute suppresses the default label.
+
 ```tsx
 import { Button, ButtonGroup, LinkButton, Submit } from "@javaabu/forms"
 
@@ -128,7 +130,7 @@ import { Button, ButtonGroup, LinkButton, Submit } from "@javaabu/forms"
 
 # Accessibility
 
-While loading, `Submit` is disabled and marked busy (`aria-busy` in the HTML and shadcn adapters). Labels are tied to their controls, and errors are linked with `aria-describedby`. When errors arrive, the first invalid field takes focus.
+While loading, the built-in adapters keep `Submit` focusable, set `aria-busy` and `aria-disabled`, and ignore clicks. Passing `disabled` explicitly disables the native button. The surrounding `Form` guards against repeat client-side submissions while processing. Labels are tied to their controls, and errors are linked with `aria-describedby`. When errors arrive, the first invalid field takes focus.
 
 ## Save bar
 

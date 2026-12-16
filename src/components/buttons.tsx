@@ -5,6 +5,7 @@ import * as React from "react"
 import type { ButtonColor, ButtonSlotProps, LinkButtonSlotProps } from "../core/adapter"
 import { useFormState } from "../core/form-context"
 import { useUi } from "../core/provider"
+import { useFormsTranslation } from "../core/strings"
 import { useSyncedState } from "../support/use-synced-state"
 
 export type { ButtonColor }
@@ -64,8 +65,14 @@ export function Button({ color = "primary", animate, type = "button", onClick, l
 }
 
 /** `<x-forms::submit>`: a submit button that shows a spinner while the form submits. */
-export function Submit({ animate = true, ...props }: Omit<ButtonProps, "type">) {
-  return <Button {...props} type="submit" animate={animate} />
+export function Submit({ animate = true, children, ...props }: Omit<ButtonProps, "type">) {
+  const { t } = useFormsTranslation()
+  const named = props["aria-label"] || props["aria-labelledby"]
+  return (
+    <Button {...props} type="submit" animate={animate}>
+      {children ?? (named ? null : t("submit"))}
+    </Button>
+  )
 }
 
 export interface LinkButtonProps extends Omit<LinkButtonSlotProps, "href" | "color"> {

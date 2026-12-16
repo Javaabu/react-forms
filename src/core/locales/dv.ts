@@ -123,6 +123,7 @@ export const dv: FormsMessages = {
 
   // Form errors
   error_summary_title: "ތިރީގައިވާ ގޯސްތައް ރަނގަޅުކުރައްވާ.",
+  submit: "ހުށަހަޅާ",
   submit_failed: "ފޯމު ހުށައެޅިއެއް ނުދިޔައެވެ. އަލުން މަސައްކަތްކުރައްވާ.",
   close: "ބަންދުކުރޭ",
   page: "ސަފްހާ :page",

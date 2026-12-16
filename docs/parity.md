@@ -33,7 +33,7 @@ sidebar_position: 1.6
 | `File`, `FileUpload`, `Image`, `ImageUpload` | `file`, `file-upload`, `image`, `image-upload` | ✅ | |
 | `MapInput` | `map-input` | ✅ | |
 | `ConditionalWrapper`, `ConditionalLink` | `conditional-wrapper`, `conditional-link` | ✅ | |
-| `Button`, `Submit`, `LinkButton`, `ButtonGroup` | `button`, `submit`, `link-button`, `button-group` | ✅ | `color`, `size`, `startIcon`, `endIcon` (Blade's icon names, [#21](https://github.com/Javaabu/react-forms/issues/21)), `loading`; `LinkButton` `disabled`. |
+| `Button`, `Submit`, `LinkButton`, `ButtonGroup` | `button`, `submit`, `link-button`, `button-group` | ✅ | `color`, `size`, `startIcon`, `endIcon` (Blade's icon names, [#21](https://github.com/Javaabu/react-forms/issues/21)), `loading`; `LinkButton` `disabled`. React adds a translated label to `<Submit />` unless it has children, `aria-label` or `aria-labelledby`. |
 | `Alert` | `alert` | ✅ | |
 | `Card`, `CardHeader`, `CardTitle`, `CardSubtitle`, `CardFooter` | `card`, `card.header`, `card.title`, `card.subtitle`, `card.footer` | ✅ | |
 | `Accordion`, `AccordionItem` | `accordion`, `accordion.item` | ✅ | Named slots of `accordion` are React's `slots` prop. |
@@ -137,7 +137,7 @@ Both packages read the same keys, `forms::strings.<key>`, so an app's `lang/vend
 | `clear`, `close`, `create_new`, `select_all`, `select_row` (with `:name`), `bulk_action`, `apply`, `filter`, `export`, `export_title`, `export_options`, `pagination`, `per_page`, `previous`, `next`, `error_summary_title`, `no_items_title`, `no_items_message`, `items` | ✅ (added in v2) |
 | `table_array_separator` | ✅ `", "` (en) / `"، "` (dv) in both, agreed in #18 (Blade v1 was `","`) |
 | `pagination_showing`, `sections` | 🅱️ Blade's paginator and tabs views |
-| `sort_by`, `page`, `search`, `add_option`, `loading`, `error_loading_options`, `uploading`, `removing`, `are_you_sure`, `remove_file_confirm`, `remove_file_confirm_button`, `cancel`, `upload_error`, `remove_error`, `file_too_large`, `file_type_not_allowed`, `confirm_text`, `confirm_button`, `delete_confirm_text`, `delete_confirm_button`, `submit_failed`, `thaana_toggle`, `kb`, `mb`, `gb` | ⚛️ Client-side behaviour (js-utilities' messages and the React components' own text) |
+| `sort_by`, `page`, `search`, `add_option`, `loading`, `error_loading_options`, `uploading`, `removing`, `are_you_sure`, `remove_file_confirm`, `remove_file_confirm_button`, `cancel`, `upload_error`, `remove_error`, `file_too_large`, `file_type_not_allowed`, `confirm_text`, `confirm_button`, `delete_confirm_text`, `delete_confirm_button`, `submit`, `submit_failed`, `thaana_toggle`, `kb`, `mb`, `gb` | ⚛️ Client-side behaviour (js-utilities' messages and the React components' own text) |
 
 Laravel upload validation populates the surrounding form’s field errors. Inside a plain HTML form, the upload notification shows the uploaded field’s first message, then falls back to another field’s error or the general message. A submit handler that throws a validation payload with an empty errors map shows its general message in the form.
 

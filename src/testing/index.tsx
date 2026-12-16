@@ -460,6 +460,14 @@ export function adapterConformance(
       },
     },
     {
+      name: "Submit renders a default label",
+      run: () => {
+        mount(<Submit />)
+        const button = screen.getByRole("button")
+        check(button.textContent?.trim(), "an unlabelled submit button needs visible text")
+      },
+    },
+    {
       name: "Submit submits the form and shows the processing state",
       run: async () => {
         let resolve: () => void = () => {}

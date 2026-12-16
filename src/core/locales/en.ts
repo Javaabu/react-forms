@@ -127,6 +127,7 @@ export const en = {
 
   // Form errors
   error_summary_title: "Please correct the errors below.",
+  submit: "Submit",
   submit_failed: "The form could not be submitted. Please try again.",
   close: "Close",
   page: "Page :page",
