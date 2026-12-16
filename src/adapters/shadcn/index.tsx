@@ -34,6 +34,7 @@ import {
   type TabsSlotProps,
   type TextareaSlotProps,
 } from "../../core/adapter"
+import { useNativeNumber } from "../use-native-number"
 import { useUi } from "../../core/provider"
 import { useRemoteOptions } from "../../core/remote"
 import { useFormsTranslation } from "../../core/strings"
@@ -379,30 +380,10 @@ export function createShadcnAdapter(c: ShadcnComponents, options: ShadcnAdapterO
       append,
       ...props
     }: NumberSlotProps) {
-      const [state, setState] = React.useState({ text: value === null ? "" : String(value), value })
-      if (state.value !== value) setState({ text: value === null ? "" : String(value), value })
+      const native = useNativeNumber({ ...props, value, onValueChange, decimals })
       return (
         <Addons prepend={prepend} append={append}>
-          <I
-            type="number"
-            inputMode="decimal"
-            dir="ltr"
-            {...props}
-            step={props.step ?? (decimals !== undefined ? 1 / 10 ** decimals : "any")}
-            value={state.text}
-            onBlur={() => {
-              // Show (and submit) the value that was reported, e.g. rounded to `decimals`.
-              setState((s) => ({ text: s.value === null ? "" : String(s.value), value: s.value }))
-            }}
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              const raw = event.target.value
-              const n = raw === "" ? null : Number(raw)
-              if (n !== null && !Number.isFinite(n)) return setState({ text: raw, value })
-              const next = n === null || decimals === undefined ? n : Number(n.toFixed(decimals))
-              setState({ text: raw, value: next })
-              onValueChange(next)
-            }}
-          />
+          <I type="number" inputMode="decimal" dir="ltr" {...props} {...native} />
         </Addons>
       )
     }

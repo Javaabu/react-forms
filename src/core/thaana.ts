@@ -27,7 +27,6 @@ export function toThaana(text: string): string {
 
 type TextControl = HTMLInputElement | HTMLTextAreaElement
 
-/** Sets a control's value so React's `onChange` sees it, as if the user typed it. */
 /** Sets a text control's value as typing would, so React's `onChange` fires. */
 export function setNativeValue(el: TextControl, value: string) {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
@@ -45,6 +44,7 @@ export function thaanaKeyDown(event: React.KeyboardEvent<TextControl>): void {
   const char = THAANA_KEYMAP[event.key]
   if (!char) return
   const el = event.currentTarget
+  if (el.readOnly || el.disabled || event.nativeEvent?.isComposing) return
   const start = el.selectionStart ?? el.value.length
   const end = el.selectionEnd ?? start
   event.preventDefault()

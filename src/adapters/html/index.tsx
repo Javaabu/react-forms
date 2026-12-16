@@ -46,6 +46,7 @@ import {
   type TextareaSlotProps,
   type WysiwygSlotProps,
 } from "../../core/adapter"
+import { useNativeNumber } from "../use-native-number"
 import { useUi } from "../../core/provider"
 import { useRemoteOptions } from "../../core/remote"
 import { TabPanel, useReveal } from "../../core/reveal"
@@ -244,7 +245,13 @@ function Input({ prepend, append, thaana, thaanaToggle, onKeyDown, ...props }: I
       append={
         thaana && thaanaToggle ? (
           <>
-            <button type="button" aria-pressed={on} aria-label={t("thaana_toggle")} onClick={() => setOn((v) => !v)}>
+            <button
+              type="button"
+              disabled={props.disabled || props.readOnly}
+              aria-pressed={on}
+              aria-label={t("thaana_toggle")}
+              onClick={() => setOn((v) => !v)}
+            >
               ތ
             </button>
             {append}
@@ -284,35 +291,10 @@ function Textarea({ autoResize, thaana, onKeyDown, onInput, ...props }: Textarea
 }
 
 function NumberInput({ value, onValueChange, decimals, prepend, append, ...props }: NumberSlotProps) {
-  // Keep what is typed ("1.", "-") while it stands for the current value.
-  const [state, setState] = React.useState({ text: value === null ? "" : String(value), value })
-  if (state.value !== value) setState({ text: value === null ? "" : String(value), value })
+  const native = useNativeNumber({ ...props, value, onValueChange, decimals })
   return (
     <Addons prepend={prepend} append={append}>
-      <input
-        data-slot="number"
-        type="number"
-        inputMode="decimal"
-        dir="ltr"
-        {...props}
-        step={props.step ?? (decimals !== undefined ? 1 / 10 ** decimals : "any")}
-        value={state.text}
-        onBlur={() => {
-          // Show (and submit) the value that was reported, e.g. rounded to `decimals`.
-          setState((s) => ({ text: s.value === null ? "" : String(s.value), value: s.value }))
-        }}
-        onChange={(event) => {
-          const raw = event.target.value
-          const n = raw === "" ? null : Number(raw)
-          if (n !== null && !Number.isFinite(n)) {
-            setState({ text: raw, value })
-            return
-          }
-          const next = n === null || decimals === undefined ? n : Number(n.toFixed(decimals))
-          setState({ text: raw, value: next })
-          onValueChange(next)
-        }}
-      />
+      <input data-slot="number" type="number" inputMode="decimal" dir="ltr" {...props} {...native} />
     </Addons>
   )
 }

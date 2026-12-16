@@ -120,7 +120,9 @@ Blade forms submit natively, so these have no Blade counterpart.
 | Behaviour | React |
 | --- | --- |
 | Controlled `Url` | The `https://` added on blur fires `onChange` as a native input event, so a controlled `value` updates follow. |
-| `Number` `decimals` | The value is rounded as it is typed, for `onValueChange` and and the input shows (and submits) the rounded value once it loses focus. Blade leaves rounding to js-utilities. |
+| `Number` `decimals` | The field rounds edited values for `onValueChange` across adapters. Native number inputs keep the typed text until blur, then display and submit the rounded value. Blade leaves rounding to js-utilities. |
+| `Input`, `Url` | HTML types are case-insensitive. Only text and search inputs support Thaana typing. Read-only fields preserve their values. URL scheme detection recognizes hosts with ports. |
+| `Hidden` | Explicit values and bound values follow Blade conversion. Readonly string arrays are accepted and repeated names receive one `[]` suffix. |
 | `Submit` spinner | Stops when the page is shown again from the back-forward cache (`pageshow`) and when a handler prevented the submit, so the button doesn't stay busy. |
 | `MapInput` updates | Follows a model that loads later and changed `lat` / `lng` / `radius` / `polygon` props, and returns to its starting values on a form reset. |
 | Listing URL | Sortable headings, `Filter`, `PerPage`, `SearchForm`, `BulkActions` (`redirect`) and `Pagination` read the query from the router (Inertia's `usePage().url`) or `FormsProvider url`, so server rendering (Inertia SSR) matches the first client render. Without either, they read the browser's URL after hydration. |

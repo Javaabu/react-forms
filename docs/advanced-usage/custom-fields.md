@@ -13,9 +13,11 @@ A field from another package (a block editor, a media picker, a menu builder) or
 | `useFieldState(name, initial, options?)` | `[value, setValue]`. Returns to `initial` on `resetOnSuccess`, and clears the field's errors when set. |
 | `usePublishField(entry)` | Publishes the value, so `ConditionalWrapper`, `useWatchField` and error summary labels see the field. |
 
+Built-in text, number, date, textarea and rich-text fields combine these hooks in an internal `useInputField` hook. Each field supplies its own value conversion. Password fields skip model and old values and are excluded from row duplication. Custom fields can use the public hooks above directly.
+
 # Example
 
-A colour picker with swatch buttons instead of a native input. This is how `Wysiwyg` is written.
+This colour picker uses swatch buttons and the public hooks above.
 
 ```tsx
 import {

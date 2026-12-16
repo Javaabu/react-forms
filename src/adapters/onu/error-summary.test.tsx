@@ -21,7 +21,7 @@ describe("the Onu error summary", () => {
     )
     fireEvent.submit(container.querySelector("form")!)
     await waitFor(() => expect(container.querySelector("[role=alert]")).toBeInTheDocument())
-    expect(container.querySelector("[data-forms-summary]")).toHaveFocus()
+    await waitFor(() => expect(container.querySelector("[data-forms-summary]")).toHaveFocus())
   })
 
   it("focuses nested fields and opens the tab of a field from its links", async () => {

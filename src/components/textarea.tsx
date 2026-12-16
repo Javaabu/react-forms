@@ -2,12 +2,11 @@
 
 import * as React from "react"
 
-import { useFieldValue } from "../core/binding"
 import { useUi } from "../core/provider"
-import { usePublishField } from "../core/registry"
 import { toFormString } from "../support/data"
 import { Wysiwyg } from "./wysiwyg"
-import { splitFieldProps, useField, useFieldState, type FieldProps, type PlaceholderProps } from "./field"
+import { splitFieldProps, type FieldProps, type PlaceholderProps } from "./field"
+import { useInputField } from "./use-input-field"
 
 type NativeTextareaProps = Omit<
   React.ComponentProps<"textarea">,
@@ -40,22 +39,8 @@ export function Textarea({ wysiwyg, ...props }: TextareaProps) {
 
 function PlainTextarea(props: Omit<TextareaProps, "wysiwyg">) {
   const ui = useUi()
-  const { field, rest } = splitFieldProps(props)
-  const { value, placeholder, showPlaceholder, rows = 3, autoResize = false, thaana, onChange, ...textareaProps } = rest
-  const f = useField({ ...field, placeholder, showPlaceholder })
-  const initial = toFormString(useFieldValue(field.name, field.model, field.default))
-  const [current, setCurrent] = useFieldState(field.name, initial, {
-    controlled: value === undefined ? undefined : toFormString(value),
-  })
-
-  usePublishField({
-    id: f.id,
-    name: field.name,
-    kind: "value",
-    value: current,
-    disabled: f.disabled,
-    label: f.labelText,
-  })
+  const { field: f, current, setCurrent, controlProps } = useInputField(props, toFormString)
+  const { rows = 3, autoResize = false, thaana, onChange, ...textareaProps } = controlProps
 
   return f.wrap(
     <ui.Textarea

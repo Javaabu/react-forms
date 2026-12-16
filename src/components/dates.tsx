@@ -3,9 +3,7 @@
 import * as React from "react"
 
 import type { DateMode } from "../core/adapter"
-import { useFieldValue } from "../core/binding"
 import { useSetting, useUi } from "../core/provider"
-import { usePublishField } from "../core/registry"
 import {
   hasTimeZone,
   parseDateValue,
@@ -14,7 +12,8 @@ import {
   toTimeString,
   toZonedWallTime,
 } from "../support/dates"
-import { splitFieldProps, useField, useFieldState, type FieldProps, type PlaceholderProps } from "./field"
+import type { FieldProps, PlaceholderProps } from "./field"
+import { useInputField } from "./use-input-field"
 
 export interface DateProps extends FieldProps, PlaceholderProps {
   /** Controlled value: a `Date`, or a Laravel date string. */
@@ -58,24 +57,10 @@ export function formatDateValue(value: unknown, mode: DateMode, timeZone?: strin
 
 function DateField({ mode, ...props }: DateProps & { mode: DateMode }) {
   const ui = useUi()
-  const { field, rest } = splitFieldProps(props)
-  const { value, onChange, placeholder, showPlaceholder, min, max, className } = rest
-  const f = useField({ ...field, placeholder, showPlaceholder })
   const timeZone = useSetting<string>("app_timezone") || undefined
-  const raw = useFieldValue(field.name, field.model, field.default)
-  const initial = React.useMemo(() => formatDateValue(raw, mode, timeZone), [raw, mode, timeZone])
-  const [current, setCurrent] = useFieldState(field.name, initial, {
-    controlled: value === undefined ? undefined : formatDateValue(value, mode, timeZone),
-  })
-
-  usePublishField({
-    id: f.id,
-    name: field.name,
-    kind: "value",
-    value: current,
-    disabled: f.disabled,
-    label: f.labelText,
-  })
+  const normalize = React.useCallback((raw: unknown) => formatDateValue(raw, mode, timeZone), [mode, timeZone])
+  const { field: f, current, setCurrent, controlProps } = useInputField(props, normalize)
+  const { onChange, min, max, className } = controlProps
 
   return f.wrap(
     <ui.Date
@@ -83,8 +68,8 @@ function DateField({ mode, ...props }: DateProps & { mode: DateMode }) {
       className={className}
       mode={mode}
       placeholder={f.placeholder}
-      min={min === undefined ? undefined : formatDateValue(min, mode, timeZone)}
-      max={max === undefined ? undefined : formatDateValue(max, mode, timeZone)}
+      min={min === undefined ? undefined : normalize(min)}
+      max={max === undefined ? undefined : normalize(max)}
       value={current}
       onValueChange={(next) => {
         setCurrent(next)

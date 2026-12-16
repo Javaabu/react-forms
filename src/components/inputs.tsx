@@ -4,12 +4,14 @@ import * as React from "react"
 
 import { useFieldValue } from "../core/binding"
 import { FieldScopeContext, scopedName, scopedId } from "../core/field-scope"
+import { roundNumber } from "../core/number"
 import { useUi } from "../core/provider"
 import { useFlagFor, usePublishField } from "../core/registry"
 import { setNativeValue } from "../core/thaana"
 import { isNil, toFormString } from "../support/data"
 import { nameToId } from "../support/str"
-import { splitFieldProps, useField, useFieldState, type FieldProps, type PlaceholderProps } from "./field"
+import type { FieldProps, PlaceholderProps } from "./field"
+import { useInputField } from "./use-input-field"
 
 type NativeInputProps = Omit<
   React.ComponentProps<"input">,
@@ -56,58 +58,41 @@ export function useFallback(id: string | undefined, name: string) {
  * (`Text`, `Email`, `Number`, …).
  */
 export function Input(props: InputProps) {
-  switch (props.type) {
+  const type = props.type?.toLowerCase() || "text"
+  switch (type) {
     case "number":
       return <NumberField {...(props as NumberProps)} />
     case "hidden":
       return <Hidden {...(props as HiddenProps)} />
     default:
-      return <TextLikeField {...props} />
+      return <TextLikeField {...props} type={type} />
   }
 }
 
-const NO_THAANA = new Set(["email", "password", "url", "tel", "number"])
+const LTR_TYPES = new Set(["email", "password", "url", "tel", "number"])
+
+function needsUrlScheme(value: string) {
+  // A dotted host or localhost followed by a port can look like a URI scheme.
+  return !/^[a-z][a-z\d+.-]*:/i.test(value) || /^(localhost|[a-z\d-]+(\.[a-z\d-]+)+):\d{1,5}(?=$|[/?#])/i.test(value)
+}
 
 function TextLikeField(props: InputProps) {
   const ui = useUi()
-  const { field, rest } = splitFieldProps(props)
-  const {
-    type = "text",
-    value,
-    placeholder,
-    showPlaceholder,
-    prepend,
-    append,
-    thaana,
-    thaanaToggle,
-    onChange,
-    ...inputProps
-  } = rest
   const scope = React.useContext(FieldScopeContext)
-  const fullName = scopedName(scope, field.name)
-  const fallback = useFallback(scopedId(scope, field.id) || nameToId(fullName) || undefined, fullName)
-  const f = useField({ ...field, placeholder, showPlaceholder, disabled: field.disabled || fallback?.disabled })
-  const fieldValue = useFieldValue(field.name, field.model, field.default)
-  // Like Blade, password fields never echo a value back.
-  const initial = type === "password" ? "" : toFormString(fieldValue)
-  const [current, setCurrent] = useFieldState(field.name, initial, {
-    controlled: value === undefined ? undefined : toFormString(value),
+  const fullName = scopedName(scope, props.name)
+  const fallback = useFallback(scopedId(scope, props.id) || nameToId(fullName) || undefined, fullName)
+  const {
+    field: f,
+    current,
+    setCurrent,
+    controlProps,
+  } = useInputField({ ...props, disabled: props.disabled || fallback?.disabled }, toFormString, {
+    sensitive: props.type === "password",
   })
+  const { type = "text", prepend, append, thaana, thaanaToggle, onChange, ...inputProps } = controlProps
 
-  usePublishField(
-    {
-      id: f.id,
-      name: field.name,
-      kind: "value",
-      value: current,
-      sensitive: type === "password",
-      disabled: f.disabled,
-      label: f.labelText,
-    },
-    { duplicate: type !== "password" },
-  )
-
-  const ltr = NO_THAANA.has(type)
+  const ltr = LTR_TYPES.has(type)
+  const freeText = type === "text" || type === "search"
   const input = (
     <ui.Input
       {...inputProps}
@@ -119,8 +104,8 @@ function TextLikeField(props: InputProps) {
       placeholder={f.placeholder}
       prepend={prepend}
       append={append}
-      thaana={ltr ? undefined : thaana}
-      thaanaToggle={ltr ? undefined : thaanaToggle}
+      thaana={freeText ? thaana : undefined}
+      thaanaToggle={freeText ? thaanaToggle : undefined}
       value={current}
       onChange={(event) => {
         setCurrent(event.target.value)
@@ -129,7 +114,7 @@ function TextLikeField(props: InputProps) {
       onBlur={(event) => {
         // js-utilities' `urlInput`: add the scheme when it is missing. As a native input event, so
         // `onChange` reports it and a controlled `value` follows.
-        if (type === "url" && current && !/^[a-z][a-z\d+.-]*:/i.test(current)) {
+        if (type === "url" && !inputProps.readOnly && !f.disabled && current && needsUrlScheme(current)) {
           const next = `https://${current}`
           const target = event.target as unknown
           if (target instanceof HTMLInputElement) setNativeValue(target, next)
@@ -191,22 +176,8 @@ function toNumber(value: unknown): number | null {
 
 function NumberField(props: NumberProps) {
   const ui = useUi()
-  const { field, rest } = splitFieldProps(props)
-  const { value, placeholder, showPlaceholder, prepend, append, onValueChange, ...numberProps } = rest
-  const f = useField({ ...field, placeholder, showPlaceholder })
-  const initial = toNumber(useFieldValue(field.name, field.model, field.default))
-  const [current, setCurrent] = useFieldState(field.name, initial, {
-    controlled: value === undefined ? undefined : toNumber(value),
-  })
-
-  usePublishField({
-    id: f.id,
-    name: field.name,
-    kind: "value",
-    value: current,
-    disabled: f.disabled,
-    label: f.labelText,
-  })
+  const { field: f, current, setCurrent, controlProps } = useInputField(props, toNumber)
+  const { prepend, append, onValueChange, ...numberProps } = controlProps
 
   return f.wrap(
     <ui.Number
@@ -217,8 +188,9 @@ function NumberField(props: NumberProps) {
       append={append}
       value={current}
       onValueChange={(n) => {
-        setCurrent(n)
-        onValueChange?.(n)
+        const next = roundNumber(n, numberProps.decimals)
+        setCurrent(next)
+        onValueChange?.(next)
       }}
     />,
   )
@@ -244,21 +216,15 @@ export function Longitude(props: NumberProps) {
 
 export interface HiddenProps extends Pick<FieldProps, "name" | "id" | "model" | "default" | "disabled"> {
   /** The value to submit; wins over old input, the model and `default`. */
-  value?: string | number | boolean | null | string[]
+  value?: string | number | boolean | null | readonly string[]
   form?: string
 }
 
 /** `<x-forms::hidden>`: a hidden input with the same value precedence as the other fields. An array submits one input per item. */
 export function Hidden({ name, id, model, default: defaultValue, value, disabled, form }: HiddenProps) {
   const fieldValue = useFieldValue(name, model, defaultValue)
-  const resolved =
-    value !== undefined
-      ? Array.isArray(value)
-        ? value
-        : toFormString(value)
-      : Array.isArray(fieldValue)
-        ? fieldValue.map(toFormString)
-        : toFormString(fieldValue)
+  const raw = value === undefined ? fieldValue : value
+  const resolved = Array.isArray(raw) ? raw.map(toFormString) : toFormString(raw)
 
   const scope = React.useContext(FieldScopeContext)
   const fullName = scopedName(scope, name)

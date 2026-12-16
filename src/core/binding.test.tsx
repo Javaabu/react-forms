@@ -86,6 +86,23 @@ describe("value precedence: old input → bound value → default", () => {
     expect(value("Role")).toBe("Editor")
   })
 
+  it("serializes explicit hidden values and repeated names independently of the UI adapter", () => {
+    const tags = ["މާލެ", "އައްޑޫ"] as const
+    const { container } = render(
+      <Form old={{ active: true }}>
+        <Hidden name="active" value={false} />
+        <Hidden name="tags" value={tags} />
+        <Hidden name="ids[]" value={["1", "2"]} />
+        <Hidden name="ignored" value={tags} disabled />
+      </Form>,
+    )
+    const data = values(container)
+    expect(data.get("active")).toBe("")
+    expect(data.getAll("tags[]")).toEqual(tags)
+    expect(data.getAll("ids[]")).toEqual(["1", "2"])
+    expect(data.has("ignored[]")).toBe(false)
+  })
+
   it("prints booleans and numbers like Blade's {{ }}", () => {
     const { container } = render(
       <Form model={{ active: true, archived: false, count: 0 }}>
