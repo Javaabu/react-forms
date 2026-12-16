@@ -198,22 +198,19 @@ function OnuErrorSummary({ title, description, items, onSelect, className }: Err
 /* Controls                                                                   */
 /* -------------------------------------------------------------------------- */
 
-function OnuInput({ prepend, append, thaana, thaanaToggle, type, size: _size, ...props }: InputSlotProps) {
-  const common = { ...props, startAddon: prepend, endAddon: append }
-  if (type === "password") return <PasswordInput {...common} />
-  return <TextInput {...common} type={type} thaana={thaana} thaanaToggle={thaanaToggle} />
+function OnuInput({ thaana, thaanaToggle, type, size: _size, ...props }: InputSlotProps) {
+  if (type === "password") return <PasswordInput {...props} />
+  return <TextInput {...props} type={type} thaana={thaana} thaanaToggle={thaanaToggle} />
 }
 
 function OnuTextarea({ thaana, ...props }: TextareaSlotProps) {
   return <Textarea {...props} thaana={thaana} />
 }
 
-function OnuNumber({ value, onValueChange, decimals, prepend, append, ...props }: NumberSlotProps) {
+function OnuNumber({ value, onValueChange, decimals, ...props }: NumberSlotProps) {
   return (
     <NumberInput
       {...props}
-      startAddon={prepend}
-      endAddon={append}
       // Blade prints the raw number; keep it ungrouped with all its decimals.
       formatOptions={{ useGrouping: false, maximumFractionDigits: decimals ?? 10 }}
       value={value}

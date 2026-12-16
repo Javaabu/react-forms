@@ -18,7 +18,7 @@ import { Icon } from "../../components/icon"
 import { ConditionalWrapper, TextEntry } from "../../components/display"
 import { File } from "../../components/files"
 import { Form } from "../../components/form"
-import { Email, Hidden, Input, Password, Text } from "../../components/inputs"
+import { Email, Hidden, Input, Number as NumberField, Password, Text } from "../../components/inputs"
 import { Table, TableCell, TableRow } from "../../components/listing"
 import { Select, Select2 } from "../../components/select"
 import { Textarea } from "../../components/textarea"
@@ -62,6 +62,12 @@ describe("Form", () => {
 })
 
 describe("Input", () => {
+  it.each([Text, Password, NumberField])("passes both addons through to %s", (Field) => {
+    render(<Field name="amount" prepend="ރ" append="MVR" />)
+    expect(screen.getByText("ރ")).toHaveAttribute("data-align", "inline-start")
+    expect(screen.getByText("MVR")).toHaveAttribute("data-align", "inline-end")
+  })
+
   it("generates the label and id from the name", () => {
     render(<Input name="company_name" />)
     const input = screen.getByLabelText("Company Name")

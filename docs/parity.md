@@ -60,7 +60,7 @@ sidebar_position: 1.6
 | `showLabel`, `showErrors`, `inline`, `inlineLabelClass`, `inlineInputClass`, `formGroupClass` | `show-label`, `show-errors`, `inline`, `inline-label-class`, `inline-input-class`, `form-group-class` | |
 | `placeholder`, `showPlaceholder` | `placeholder`, `show-placeholder` | Text-like fields and selects. |
 | `help` | slot `help` | |
-| `prepend`, `append` | slots `prepend`, `append` | Text-like and number fields. |
+| `prepend`, `append` | slots `prepend`, `append` | Text-like and number fields. The Onu adapter passes both slots through under the same names. |
 | `thaana` | `thaana` | Free-text fields: type Thaana from a Latin keyboard. Thaana fields are `dir="rtl" lang="dv"`. |
 | — | `floating`, `show-js-errors`, `framework` | 🅱️ Floating labels fail WCAG 2.2 as a label stand-in and Onu has none. `framework` is React's adapter (`FormsProvider ui`). |
 
